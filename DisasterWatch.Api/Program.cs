@@ -12,12 +12,16 @@ builder.Services.AddControllers();
 builder.Services.AddDbContext<DisasterWatchDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("DefaultConnection")));
-        
+
 builder.Services.AddScoped<
     IDisasterEventService,
     DisasterEventService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddHttpClient<
+    IUsgsEarthquakeService,
+    UsgsEarthquakeService>();
 
 var app = builder.Build();
 

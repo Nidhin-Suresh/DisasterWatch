@@ -15,4 +15,6 @@ public interface IDisasterEventService
     DisasterEvent updatedEvent);
 
     Task<bool> DeleteEventAsync(int id);
+
+    Task<int> ImportEventsAsync(List<DisasterEvent> events);
 }

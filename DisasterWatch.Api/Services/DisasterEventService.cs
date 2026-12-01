@@ -87,4 +87,41 @@ public class DisasterEventService : IDisasterEventService
         return true;
     }
 
+
+    public async Task<int> ImportEventsAsync(List<DisasterEvent> events)
+    {
+        if (events.Count == 0)
+        {
+            return 0;
+        }
+
+        var incomingIds = events
+            .Select(e => e.ExternalId)
+            .ToList();
+
+        var existingIds = await _context.DisasterEvents
+            .AsNoTracking()
+            .Where(e => e.Source == "USGS" &&
+                        incomingIds.Contains(e.ExternalId))
+            .Select(e => e.ExternalId)
+            .ToListAsync();
+
+        var existingIdSet = existingIds.ToHashSet();
+
+        var newEvents = events
+            .Where(e => !existingIdSet.Contains(e.ExternalId))
+            .ToList();
+
+        if (newEvents.Count == 0)
+        {
+            return 0;
+        }
+
+        await _context.DisasterEvents.AddRangeAsync(newEvents);
+        await _context.SaveChangesAsync();
+
+        return newEvents.Count;
+    }
+
+
 }
