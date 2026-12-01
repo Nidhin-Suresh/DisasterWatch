@@ -2,6 +2,8 @@
 using DisasterWatch.Api.Data;
 using DisasterWatch.Api.Models;
 using DisasterWatch.Api.Services.Interfaces;
+using DisasterWatch.Api.Hubs;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace DisasterWatch.Api.Services;
@@ -9,10 +11,14 @@ namespace DisasterWatch.Api.Services;
 public class AlertService : IAlertService
 {
     private readonly DisasterWatchDbContext _context;
+    private readonly IHubContext<NotificationHub> _hubContext;
 
-    public AlertService(DisasterWatchDbContext context)
+    public AlertService(
+        DisasterWatchDbContext context,
+        IHubContext<NotificationHub> hubContext)
     {
         _context = context;
+        _hubContext = hubContext;
     }
 
     public async Task<int> GenerateAlertsAsync()
@@ -51,16 +57,12 @@ public class AlertService : IAlertService
                     disaster.Longitude);
 
                 if (distance > location.AlertRadiusKm)
-                {
                     continue;
-                }
 
                 var alertKey = (location.Id, disaster.Id);
 
                 if (existingAlertKeys.Contains(alertKey))
-                {
                     continue;
-                }
 
                 newAlerts.Add(new Alert
                 {
@@ -69,18 +71,30 @@ public class AlertService : IAlertService
                     DistanceKm = Math.Round(distance, 2)
                 });
 
-                // Prevent duplicate alerts within this generation run too.
                 existingAlertKeys.Add(alertKey);
             }
         }
 
         if (newAlerts.Count == 0)
-        {
             return 0;
-        }
 
         await _context.Alerts.AddRangeAsync(newAlerts);
         await _context.SaveChangesAsync();
+
+        // Send real-time notifications to connected clients.
+        foreach (var alert in newAlerts)
+        {
+            await _hubContext.Clients.All.SendAsync(
+                "ReceiveAlert",
+                new
+                {
+                    alert.Id,
+                    alert.SavedLocationId,
+                    alert.DisasterEventId,
+                    alert.DistanceKm,
+                    alert.CreatedAt
+                });
+        }
 
         return newAlerts.Count;
     }
@@ -102,9 +116,7 @@ public class AlertService : IAlertService
             .FirstOrDefaultAsync(a => a.Id == alertId);
 
         if (alert == null)
-        {
             return false;
-        }
 
         alert.IsRead = true;
 

@@ -1,0 +1,72 @@
+
+<div class="dashboard">
+  <header class="dashboard-header">
+    <div>
+      <h1>DisasterWatch</h1>
+      <p>Live Disaster Monitoring Dashboard</p>
+    </div>
+
+    <button (click)="loadEvents()">Refresh Events</button>
+  </header>
+
+  <section class="summary">
+    <div class="summary-card">
+      <h3>Total Disaster Events</h3>
+      <p>{{ events().length }}</p>
+    </div>
+
+    <div class="summary-card">
+      <h3>Earthquakes</h3>
+      <p>{{ countByType('Earthquake') }}</p>
+    </div>
+
+    <div class="summary-card">
+      <h3>Floods</h3>
+      <p>{{ countByType('Flood') }}</p>
+    </div>
+
+    <div class="summary-card">
+      <h3>Cyclones</h3>
+      <p>{{ countByType('Cyclone') }}</p>
+    </div>
+  </section>
+
+  <section class="events-section">
+    <h2>Recent Disaster Events</h2>
+
+    @if (loading()) {
+      <p>Loading disaster events...</p>
+    } @else if (errorMessage()) {
+      <p class="error">{{ errorMessage() }}</p>
+    } @else if (events().length === 0) {
+      <p>No disaster events found.</p>
+    } @else {
+      <div class="event-list">
+        @for (event of events(); track event.id) {
+          <div class="event-card">
+            <h3>{{ event.title }}</h3>
+            <span class="event-type">{{ event.type }}</span>
+
+            <p><strong>Source:</strong> {{ event.source }}</p>
+            <p><strong>Magnitude:</strong> {{ event.magnitude ?? 'N/A' }}</p>
+            <p>
+              <strong>Coordinates:</strong>
+              {{ event.latitude }}, {{ event.longitude }}
+            </p>
+            <p>
+              <strong>Occurred:</strong>
+              {{ event.occurredAt | date:'medium' }}
+            </p>
+
+            @if (event.url) {
+              <a [href]="event.url" target="_blank"
+                 rel="noopener noreferrer">
+                View Event Details
+              </a>
+            }
+          </div>
+        }
+      </div>
+    }
+  </section>
+</div>

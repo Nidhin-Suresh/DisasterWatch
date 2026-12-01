@@ -3,10 +3,24 @@ using DisasterWatch.Api.Services.Interfaces;
 using DisasterWatch.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using DisasterWatch.Api.BackgroundServices;
+using DisasterWatch.Api.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularClient", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
+
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
 
 builder.Services.AddControllers();
 
@@ -36,9 +50,13 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<IAlertService, AlertService>();
 
+builder.Services.AddSignalR();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+app.UseCors("AngularClient");
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -49,6 +67,8 @@ if (app.Environment.IsDevelopment())
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.MapGet("/test", () => "DisasterWatch API is working!");
 

@@ -25,7 +25,7 @@ public class UsgsEarthquakeBackgroundService : BackgroundService
         using var timer = new PeriodicTimer(
             TimeSpan.FromMinutes(15));
 
-        do
+        while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
@@ -68,7 +68,20 @@ public class UsgsEarthquakeBackgroundService : BackgroundService
                     ex,
                     "Error while importing USGS earthquake data.");
             }
+
+            try
+            {
+                if (!await timer.WaitForNextTickAsync(stoppingToken))
+                    break;
+            }
+            catch (OperationCanceledException)
+                when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
         }
-        while (await timer.WaitForNextTickAsync(stoppingToken));
+
+        _logger.LogInformation(
+            "USGS earthquake background service stopped.");
     }
 }
