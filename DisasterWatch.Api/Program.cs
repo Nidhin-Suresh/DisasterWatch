@@ -2,6 +2,7 @@ using DisasterWatch.Api.Services;
 using DisasterWatch.Api.Services.Interfaces;
 using DisasterWatch.Api.Data;
 using Microsoft.EntityFrameworkCore;
+using DisasterWatch.Api.BackgroundServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +23,18 @@ builder.Services.AddOpenApi();
 builder.Services.AddHttpClient<
     IUsgsEarthquakeService,
     UsgsEarthquakeService>();
+
+builder.Services.AddHostedService<UsgsEarthquakeBackgroundService>();
+
+builder.Services.AddHttpClient<IGdacsDisasterService, GdacsDisasterService>();
+
+builder.Services.AddScoped<ISavedLocationService, SavedLocationService>();
+
+builder.Services.AddScoped<
+    INearbyDisasterService,
+    NearbyDisasterService>();
+
+builder.Services.AddScoped<IAlertService, AlertService>();
 
 var app = builder.Build();
 

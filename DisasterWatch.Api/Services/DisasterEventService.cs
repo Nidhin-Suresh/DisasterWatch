@@ -88,40 +88,46 @@ public class DisasterEventService : IDisasterEventService
     }
 
 
-    public async Task<int> ImportEventsAsync(List<DisasterEvent> events)
-    {
-        if (events.Count == 0)
+        public async Task<int> ImportEventsAsync(List<DisasterEvent> events)
         {
-            return 0;
+            if (events.Count == 0)
+            {
+                return 0;
+            }
+
+            // Identify the data source (USGS, GDACS, etc.)
+            var source = events[0].Source;
+
+            // Get all incoming external IDs
+            var incomingIds = events
+                .Select(e => e.ExternalId)
+                .ToList();
+
+            // Find records that already exist for this source
+            var existingIds = await _context.DisasterEvents
+                .AsNoTracking()
+                .Where(e => e.Source == source &&
+                            incomingIds.Contains(e.ExternalId))
+                .Select(e => e.ExternalId)
+                .ToListAsync();
+
+            var existingIdSet = existingIds.ToHashSet();
+
+            // Keep only new records
+            var newEvents = events
+                .Where(e => !existingIdSet.Contains(e.ExternalId))
+                .ToList();
+
+            if (newEvents.Count == 0)
+            {
+                return 0;
+            }
+
+            await _context.DisasterEvents.AddRangeAsync(newEvents);
+            await _context.SaveChangesAsync();
+
+            return newEvents.Count;
         }
-
-        var incomingIds = events
-            .Select(e => e.ExternalId)
-            .ToList();
-
-        var existingIds = await _context.DisasterEvents
-            .AsNoTracking()
-            .Where(e => e.Source == "USGS" &&
-                        incomingIds.Contains(e.ExternalId))
-            .Select(e => e.ExternalId)
-            .ToListAsync();
-
-        var existingIdSet = existingIds.ToHashSet();
-
-        var newEvents = events
-            .Where(e => !existingIdSet.Contains(e.ExternalId))
-            .ToList();
-
-        if (newEvents.Count == 0)
-        {
-            return 0;
-        }
-
-        await _context.DisasterEvents.AddRangeAsync(newEvents);
-        await _context.SaveChangesAsync();
-
-        return newEvents.Count;
-    }
 
 
 }

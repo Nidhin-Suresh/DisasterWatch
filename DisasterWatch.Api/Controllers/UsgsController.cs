@@ -10,16 +10,18 @@ public class UsgsController : ControllerBase
 {
     private readonly IUsgsEarthquakeService _usgsService;
     private readonly IDisasterEventService _eventService;
+    private readonly IAlertService _alertService;
 
     public UsgsController(
         IUsgsEarthquakeService usgsService,
-        IDisasterEventService eventService)
+        IDisasterEventService eventService,
+        IAlertService alertService)
     {
         _usgsService = usgsService;
         _eventService = eventService;
+        _alertService = alertService;
     }
 
-    // POST: api/usgs/import
     [HttpPost("import")]
     public async Task<IActionResult> ImportEarthquakes(
         CancellationToken cancellationToken)
@@ -30,12 +32,16 @@ public class UsgsController : ControllerBase
         var importedCount = await _eventService
             .ImportEventsAsync(earthquakes);
 
+        var alertsGenerated = await _alertService
+            .GenerateAlertsAsync();
+
         return Ok(new
         {
             message = "USGS earthquake import completed.",
             totalFetched = earthquakes.Count,
             totalImported = importedCount,
-            duplicatesSkipped = earthquakes.Count - importedCount
+            duplicatesSkipped = earthquakes.Count - importedCount,
+            alertsGenerated
         });
     }
 }

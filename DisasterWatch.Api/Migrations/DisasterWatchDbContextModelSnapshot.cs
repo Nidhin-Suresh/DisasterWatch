@@ -17,6 +17,37 @@ namespace DisasterWatch.Api.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("DisasterWatch.Api.Models.Alert", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DisasterEventId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("DistanceKm")
+                        .HasColumnType("REAL");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SavedLocationId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DisasterEventId");
+
+                    b.HasIndex("SavedLocationId", "DisasterEventId")
+                        .IsUnique();
+
+                    b.ToTable("Alerts");
+                });
+
             modelBuilder.Entity("DisasterWatch.Api.Models.DisasterEvent", b =>
                 {
                     b.Property<int>("Id")
@@ -60,6 +91,52 @@ namespace DisasterWatch.Api.Migrations
                         .IsUnique();
 
                     b.ToTable("DisasterEvents");
+                });
+
+            modelBuilder.Entity("DisasterWatch.Api.Models.SavedLocation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("AlertRadiusKm")
+                        .HasColumnType("REAL");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("REAL");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SavedLocations");
+                });
+
+            modelBuilder.Entity("DisasterWatch.Api.Models.Alert", b =>
+                {
+                    b.HasOne("DisasterWatch.Api.Models.DisasterEvent", "DisasterEvent")
+                        .WithMany()
+                        .HasForeignKey("DisasterEventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DisasterWatch.Api.Models.SavedLocation", "SavedLocation")
+                        .WithMany()
+                        .HasForeignKey("SavedLocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DisasterEvent");
+
+                    b.Navigation("SavedLocation");
                 });
 #pragma warning restore 612, 618
         }
