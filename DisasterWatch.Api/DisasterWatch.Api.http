@@ -1,0 +1,6 @@
+@DisasterWatch.Api_HostAddress = http://localhost:5273
+
+GET {{DisasterWatch.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

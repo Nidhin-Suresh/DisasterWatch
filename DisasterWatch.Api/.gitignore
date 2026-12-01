@@ -1,0 +1,22 @@
+# .NET build files
+**/bin/
+**/obj/
+**/.vs/
+
+# Local database files
+*.db
+*.db-shm
+*.db-wal
+
+# Sensitive configuration
+**/appsettings.Development.json
+.env
+.env.*
+
+# Angular
+**/node_modules/
+**/dist/
+**/.angular/
+
+# IDE files
+.vscode/
