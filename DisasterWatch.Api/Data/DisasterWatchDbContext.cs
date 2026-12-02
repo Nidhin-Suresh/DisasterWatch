@@ -26,19 +26,24 @@ public class DisasterWatchDbContext : DbContext
             .HasIndex(e => new { e.Source, e.ExternalId })
             .IsUnique();
 
+        // A disaster report can point to its canonical event.
+        modelBuilder.Entity<DisasterEvent>()
+            .HasOne<DisasterEvent>()
+            .WithMany()
+            .HasForeignKey(e => e.CanonicalEventId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         // Prevent duplicate alerts for the same location and disaster.
         modelBuilder.Entity<Alert>()
             .HasIndex(a => new { a.SavedLocationId, a.DisasterEventId })
             .IsUnique();
 
-        // Alert -> SavedLocation relationship.
         modelBuilder.Entity<Alert>()
             .HasOne(a => a.SavedLocation)
             .WithMany()
             .HasForeignKey(a => a.SavedLocationId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Alert -> DisasterEvent relationship.
         modelBuilder.Entity<Alert>()
             .HasOne(a => a.DisasterEvent)
             .WithMany()

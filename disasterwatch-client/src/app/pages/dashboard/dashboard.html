@@ -1,15 +1,100 @@
 
 <div class="dashboard">
+
   <header class="dashboard-header">
     <div>
       <h1>DisasterWatch</h1>
       <p>Live Disaster Monitoring Dashboard</p>
     </div>
 
-    <button (click)="loadEvents()">Refresh Events</button>
+    <button
+      class="refresh-button"
+      (click)="loadEvents(true)"
+      [disabled]="refreshing()">
+
+      @if (refreshing()) {
+        <span class="spinner"></span>
+        Refreshing...
+      } @else {
+        <span class="refresh-icon">↻</span>
+        Refresh Events
+      }
+
+    </button>
   </header>
 
+  <!-- Live Notifications -->
+  <section class="notifications-section">
+
+    <div class="notifications-header">
+      <h2>Live Notifications</h2>
+
+      <span
+        [class.connected]="notificationService.connectionStatus() === 'Connected'">
+
+        {{ notificationService.connectionStatus() }}
+
+      </span>
+    </div>
+
+    @if (notificationService.alerts().length === 0) {
+
+      <p class="no-notifications">
+        No new notifications received.
+        Waiting for disaster alerts...
+      </p>
+
+    } @else {
+
+      <div class="notification-list">
+
+        @for (
+          alert of notificationService.alerts();
+          track alert.id
+        ) {
+
+          <div class="notification-card">
+
+            <h3>New Disaster Alert</h3>
+
+            <p>
+              <strong>Alert ID:</strong>
+              {{ alert.id }}
+            </p>
+
+            <p>
+              <strong>Saved Location ID:</strong>
+              {{ alert.savedLocationId }}
+            </p>
+
+            <p>
+              <strong>Disaster Event ID:</strong>
+              {{ alert.disasterEventId }}
+            </p>
+
+            <p>
+              <strong>Distance:</strong>
+              {{ alert.distanceKm }} km
+            </p>
+
+            <p>
+              <strong>Received:</strong>
+              {{ alert.createdAt | date:'medium' }}
+            </p>
+
+          </div>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+  <!-- Summary Cards -->
   <section class="summary">
+
     <div class="summary-card">
       <h3>Total Disaster Events</h3>
       <p>{{ events().length }}</p>
@@ -29,44 +114,184 @@
       <h3>Cyclones</h3>
       <p>{{ countByType('Cyclone') }}</p>
     </div>
+
   </section>
 
+  <!-- Disaster Map -->
+  <app-disaster-map
+    [events]="filteredEvents">
+  </app-disaster-map>
+
+  <!-- Disaster Events -->
   <section class="events-section">
-    <h2>Recent Disaster Events</h2>
 
-    @if (loading()) {
+    <h2>Disaster Events</h2>
+
+    <!-- Filters -->
+    <div class="filter-section">
+
+      <div class="filter-control">
+        <label for="typeFilter">Disaster Type</label>
+
+        <select
+          id="typeFilter"
+          [value]="selectedType()"
+          (change)="onTypeChange($any($event.target).value)">
+
+          <option value="All">All Types</option>
+
+          @for (type of availableTypes; track type) {
+            <option [value]="type">
+              {{ type }}
+            </option>
+          }
+
+        </select>
+      </div>
+
+      <div class="filter-control">
+        <label for="sourceFilter">Data Source</label>
+
+        <select
+          id="sourceFilter"
+          [value]="selectedSource()"
+          (change)="onSourceChange($any($event.target).value)">
+
+          <option value="All">All Sources</option>
+
+          @for (source of availableSources; track source) {
+            <option [value]="source">
+              {{ source }}
+            </option>
+          }
+
+        </select>
+      </div>
+
+      <div class="filter-control">
+        <label for="searchFilter">Search Events</label>
+
+        <input
+          id="searchFilter"
+          type="text"
+          placeholder="Search by title, type or source..."
+          [value]="searchTerm()"
+          (input)="onSearchChange($any($event.target).value)" />
+
+      </div>
+
+      <button
+        class="clear-filter-button"
+        (click)="clearFilters()">
+
+        Clear Filters
+
+      </button>
+
+    </div>
+
+    @if (loading() && !refreshing()) {
+
       <p>Loading disaster events...</p>
-    } @else if (errorMessage()) {
-      <p class="error">{{ errorMessage() }}</p>
-    } @else if (events().length === 0) {
-      <p>No disaster events found.</p>
-    } @else {
-      <div class="event-list">
-        @for (event of events(); track event.id) {
-          <div class="event-card">
-            <h3>{{ event.title }}</h3>
-            <span class="event-type">{{ event.type }}</span>
 
-            <p><strong>Source:</strong> {{ event.source }}</p>
-            <p><strong>Magnitude:</strong> {{ event.magnitude ?? 'N/A' }}</p>
+    } @else if (errorMessage()) {
+
+      <p class="error">{{ errorMessage() }}</p>
+
+    } @else if (filteredEvents.length === 0) {
+
+      <p>No matching disaster events found.</p>
+
+    } @else {
+
+      <p class="event-count">
+        Showing {{ paginatedEvents.length }} of
+        {{ filteredEvents.length }} matching events
+        ({{ events().length }} total)
+      </p>
+
+      <div class="event-list">
+
+        @for (event of paginatedEvents; track event.id) {
+
+          <div class="event-card">
+
+            <h3>{{ event.title }}</h3>
+
+            <span class="event-type">
+              {{ event.type }}
+            </span>
+
+            <p>
+              <strong>Source:</strong>
+              {{ event.source }}
+            </p>
+
+            <p>
+              <strong>Magnitude:</strong>
+              {{ event.magnitude ?? 'N/A' }}
+            </p>
+
             <p>
               <strong>Coordinates:</strong>
               {{ event.latitude }}, {{ event.longitude }}
             </p>
+
             <p>
               <strong>Occurred:</strong>
               {{ event.occurredAt | date:'medium' }}
             </p>
 
             @if (event.url) {
-              <a [href]="event.url" target="_blank"
-                 rel="noopener noreferrer">
+
+              <a
+                [href]="event.url"
+                target="_blank"
+                rel="noopener noreferrer">
+
                 View Event Details
+
               </a>
+
             }
+
           </div>
+
         }
+
       </div>
+
+      <!-- Pagination -->
+      @if (totalPages > 1) {
+
+        <div class="pagination">
+
+          <button
+            (click)="changePage(currentPage() - 1)"
+            [disabled]="currentPage() === 1">
+
+            Previous
+
+          </button>
+
+          <span>
+            Page {{ currentPage() }} of {{ totalPages }}
+          </span>
+
+          <button
+            (click)="changePage(currentPage() + 1)"
+            [disabled]="currentPage() === totalPages">
+
+            Next
+
+          </button>
+
+        </div>
+
+      }
+
     }
+
   </section>
+
 </div>

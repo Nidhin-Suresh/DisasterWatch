@@ -1,0 +1,131 @@
+.map-container {
+  background: white;
+  padding: 22px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  margin-bottom: 30px;
+}
+
+.map-header h2 {
+  margin: 0 0 8px;
+}
+
+.map-header p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 18px 0;
+}
+
+.map-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+
+.map-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* Disaster marker colours */
+.earthquake {
+  background: #dc2626;
+}
+
+.flood {
+  background: #2563eb;
+}
+
+.cyclone {
+  background: #9333ea;
+}
+
+.wildfire {
+  background: #ea580c;
+}
+
+.other {
+  background: #16a34a;
+}
+
+/* Cluster legend */
+.cluster-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cluster-dot {
+  width: 25px !important;
+  height: 25px !important;
+  border-radius: 50%;
+  background: #26364a;
+  border: 2px solid white;
+  color: white;
+  font-size: 9px;
+  font-weight: bold;
+  font-style: normal;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Cluster explanation */
+.cluster-guide {
+  background: #f1f5f9;
+  padding: 12px 15px;
+  border-radius: 7px;
+  margin-bottom: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.cluster-guide strong {
+  color: #1e293b;
+}
+
+.cluster-guide p {
+  width: 100%;
+  margin: 0;
+  color: #334155;
+}
+
+/* Map */
+#disaster-map {
+  width: 100%;
+  height: 500px;
+  border-radius: 8px;
+  z-index: 1;
+}
+
+/* Responsive layout */
+@media (max-width: 600px) {
+  .map-container {
+    padding: 14px;
+  }
+
+  .map-legend {
+    gap: 12px;
+  }
+
+  .cluster-guide {
+    gap: 8px;
+  }
+
+  #disaster-map {
+    height: 400px;
+  }
+}

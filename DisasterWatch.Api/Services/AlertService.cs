@@ -27,8 +27,10 @@ public class AlertService : IAlertService
             .AsNoTracking()
             .ToListAsync();
 
+        // Only canonical events generate alerts.
         var disasters = await _context.DisasterEvents
             .AsNoTracking()
+            .Where(e => e.CanonicalEventId == null)
             .ToListAsync();
 
         var existingAlerts = await _context.Alerts
@@ -57,12 +59,16 @@ public class AlertService : IAlertService
                     disaster.Longitude);
 
                 if (distance > location.AlertRadiusKm)
+                {
                     continue;
+                }
 
                 var alertKey = (location.Id, disaster.Id);
 
                 if (existingAlertKeys.Contains(alertKey))
+                {
                     continue;
+                }
 
                 newAlerts.Add(new Alert
                 {
@@ -76,12 +82,13 @@ public class AlertService : IAlertService
         }
 
         if (newAlerts.Count == 0)
+        {
             return 0;
+        }
 
         await _context.Alerts.AddRangeAsync(newAlerts);
         await _context.SaveChangesAsync();
 
-        // Send real-time notifications to connected clients.
         foreach (var alert in newAlerts)
         {
             await _hubContext.Clients.All.SendAsync(
@@ -116,7 +123,9 @@ public class AlertService : IAlertService
             .FirstOrDefaultAsync(a => a.Id == alertId);
 
         if (alert == null)
+        {
             return false;
+        }
 
         alert.IsRead = true;
 

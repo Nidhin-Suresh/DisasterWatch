@@ -14,6 +14,7 @@ export interface DisasterEvent {
   longitude: number;
   occurredAt: string;
   url: string | null;
+  canonicalEventId: number | null;
 }
 
 @Injectable({
@@ -31,4 +32,6 @@ export class DisasterEventService {
   getEventById(id: number): Observable<DisasterEvent> {
     return this.http.get<DisasterEvent>(`${this.apiUrl}/${id}`);
   }
+
+  
 }

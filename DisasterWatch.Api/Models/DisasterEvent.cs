@@ -1,3 +1,4 @@
+
 namespace DisasterWatch.Api.Models;
 
 public class DisasterEvent
@@ -21,4 +22,8 @@ public class DisasterEvent
     public DateTimeOffset OccurredAt { get; set; }
 
     public string? Url { get; set; }
+
+    // Null means this is a canonical event.
+    // A value means this report is linked to another event.
+    public int? CanonicalEventId { get; set; }
 }

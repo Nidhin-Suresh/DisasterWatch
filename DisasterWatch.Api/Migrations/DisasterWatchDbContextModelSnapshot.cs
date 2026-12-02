@@ -54,6 +54,9 @@ namespace DisasterWatch.Api.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("CanonicalEventId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("ExternalId")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -86,6 +89,8 @@ namespace DisasterWatch.Api.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CanonicalEventId");
 
                     b.HasIndex("Source", "ExternalId")
                         .IsUnique();
@@ -137,6 +142,14 @@ namespace DisasterWatch.Api.Migrations
                     b.Navigation("DisasterEvent");
 
                     b.Navigation("SavedLocation");
+                });
+
+            modelBuilder.Entity("DisasterWatch.Api.Models.DisasterEvent", b =>
+                {
+                    b.HasOne("DisasterWatch.Api.Models.DisasterEvent", null)
+                        .WithMany()
+                        .HasForeignKey("CanonicalEventId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 #pragma warning restore 612, 618
         }

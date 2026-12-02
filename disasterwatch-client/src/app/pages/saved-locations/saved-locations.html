@@ -1,0 +1,171 @@
+
+<div class="saved-locations-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Saved Locations</h1>
+      <p>Manage locations where you want to receive disaster alerts.</p>
+    </div>
+
+    <button
+      class="add-button"
+      (click)="openAddForm()"
+      *ngIf="!showForm()">
+      + Add Location
+    </button>
+  </div>
+
+  <div class="message error" *ngIf="errorMessage()">
+    {{ errorMessage() }}
+  </div>
+
+  <div class="message success" *ngIf="successMessage()">
+    {{ successMessage() }}
+  </div>
+
+  <!-- Add / Edit Form -->
+  <div class="location-form-card" *ngIf="showForm()">
+
+    <h2>{{ editingId() !== null ? 'Edit Location' : 'Add New Location' }}</h2>
+
+    <form #locationNgForm="ngForm" (ngSubmit)="saveLocation()">
+
+      <div class="form-group">
+        <label for="name">Location Name</label>
+        <input
+          id="name"
+          type="text"
+          name="name"
+          [(ngModel)]="locationForm.name"
+          placeholder="Example: Home"
+          required>
+      </div>
+
+      <div class="form-row">
+
+        <div class="form-group">
+          <label for="latitude">Latitude</label>
+          <input
+            id="latitude"
+            type="number"
+            name="latitude"
+            [(ngModel)]="locationForm.latitude"
+            min="-90"
+            max="90"
+            step="any"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="longitude">Longitude</label>
+          <input
+            id="longitude"
+            type="number"
+            name="longitude"
+            [(ngModel)]="locationForm.longitude"
+            min="-180"
+            max="180"
+            step="any"
+            required>
+        </div>
+
+      </div>
+
+      <div class="form-group">
+        <label for="radius">Alert Radius (km)</label>
+        <input
+          id="radius"
+          type="number"
+          name="alertRadiusKm"
+          [(ngModel)]="locationForm.alertRadiusKm"
+          min="0.1"
+          step="any"
+          required>
+        <small>Disasters within this distance can trigger alerts.</small>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="save-button"
+          [disabled]="saving() || !locationNgForm.valid">
+          {{ saving() ? 'Saving...' : (editingId() !== null ? 'Update Location' : 'Save Location') }}
+        </button>
+
+        <button
+          type="button"
+          class="cancel-button"
+          (click)="cancelForm()"
+          [disabled]="saving()">
+          Cancel
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-message" *ngIf="loading()">
+    Loading saved locations...
+  </div>
+
+  <!-- Locations List -->
+  <div class="locations-grid" *ngIf="!loading()">
+
+    <div
+      class="location-card"
+      *ngFor="let location of locations()">
+
+      <div class="location-card-header">
+        <h3>{{ location.name }}</h3>
+        <span class="radius-badge">
+          {{ location.alertRadiusKm }} km radius
+        </span>
+      </div>
+
+      <div class="location-details">
+        <p>
+          <strong>Latitude:</strong>
+          {{ location.latitude }}
+        </p>
+
+        <p>
+          <strong>Longitude:</strong>
+          {{ location.longitude }}
+        </p>
+
+        <p *ngIf="location.createdAt">
+          <strong>Created:</strong>
+          {{ location.createdAt | date:'mediumDate' }}
+        </p>
+      </div>
+
+      <div class="card-actions">
+        <button
+          class="edit-button"
+          (click)="editLocation(location)">
+          Edit
+        </button>
+
+        <button
+          class="delete-button"
+          (click)="deleteLocation(location.id)">
+          Delete
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div
+    class="empty-message"
+    *ngIf="!loading() && locations().length === 0">
+    <h3>No saved locations yet</h3>
+    <p>Add a location to start monitoring nearby disasters.</p>
+    <button class="add-button" (click)="openAddForm()">
+      + Add Your First Location
+    </button>
+  </div>
+
+</div>

@@ -42,6 +42,8 @@ builder.Services.AddHostedService<UsgsEarthquakeBackgroundService>();
 
 builder.Services.AddHttpClient<IGdacsDisasterService, GdacsDisasterService>();
 
+builder.Services.AddHostedService<GdacsBackgroundService>();
+
 builder.Services.AddScoped<ISavedLocationService, SavedLocationService>();
 
 builder.Services.AddScoped<
@@ -51,6 +53,11 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<IAlertService, AlertService>();
 
 builder.Services.AddSignalR();
+
+builder.Services.AddHttpClient<INasaEonetService, NasaEonetService>();
+
+builder.Services.AddHostedService<NasaEonetBackgroundService>();
+
 
 var app = builder.Build();
 
