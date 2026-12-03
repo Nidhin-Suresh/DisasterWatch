@@ -1,0 +1,179 @@
+
+<div class="alerts-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Disaster Alerts</h1>
+      <p>Monitor disaster alerts for your saved locations.</p>
+    </div>
+
+    <button
+      class="refresh-button"
+      (click)="loadAlerts()"
+      [disabled]="loading()">
+      {{ loading() ? 'Refreshing...' : 'Refresh Alerts' }}
+    </button>
+  </div>
+
+  <div class="connection-status">
+    <span
+      class="status-indicator"
+      [class.connected]="connectionStatus() === 'Connected'">
+    </span>
+    Live connection: {{ connectionStatus() }}
+  </div>
+
+  <div class="message error" *ngIf="errorMessage()">
+    {{ errorMessage() }}
+  </div>
+
+  <div class="message success" *ngIf="successMessage()">
+    {{ successMessage() }}
+  </div>
+
+  <div class="alert-controls" *ngIf="locations().length > 0">
+
+    <div class="location-selector">
+      <label for="location">Select Saved Location</label>
+
+      <select
+        id="location"
+        [value]="selectedLocationId()"
+        (change)="onLocationChange($event)">
+
+        <option
+          *ngFor="let location of locations()"
+          [value]="location.id">
+          {{ location.name }}
+        </option>
+
+      </select>
+    </div>
+
+    <button
+      class="generate-button"
+      (click)="generateAlerts()"
+      [disabled]="generating()">
+      {{ generating() ? 'Generating...' : 'Generate Alerts' }}
+    </button>
+
+  </div>
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <span>Total Alerts</span>
+      <h2>{{ totalAlerts() }}</h2>
+    </div>
+
+    <div class="summary-card unread-summary">
+      <span>Unread Alerts</span>
+      <h2>{{ unreadAlerts() }}</h2>
+    </div>
+
+  </div>
+
+  <div class="loading-message" *ngIf="loading()">
+    Loading alerts...
+  </div>
+
+  <div
+    class="empty-message"
+    *ngIf="!loading() && locations().length === 0">
+    <h3>No saved locations</h3>
+    <p>Add a saved location before monitoring disaster alerts.</p>
+  </div>
+
+  <div
+    class="empty-message"
+    *ngIf="!loading() && locations().length > 0 && alerts().length === 0">
+
+    <h3>No alerts found</h3>
+    <p>
+      There are currently no disaster alerts for this location.
+    </p>
+    <p>
+      You can generate alerts to check for nearby disasters.
+    </p>
+
+  </div>
+
+  <div class="alerts-list" *ngIf="!loading()">
+
+    <div
+      class="alert-card"
+      *ngFor="let alert of alerts()"
+      [class.unread]="!alert.isRead">
+
+      <div class="alert-card-header">
+
+        <div>
+          <span
+            class="disaster-type"
+            [ngClass]="'type-' + alert.disasterEvent.type.toLowerCase()">
+            {{ alert.disasterEvent.type }}
+          </span>
+
+          <span
+            class="read-status"
+            [class.unread-status]="!alert.isRead">
+            {{ alert.isRead ? 'Read' : 'Unread' }}
+          </span>
+        </div>
+
+        <span class="alert-date">
+          {{ alert.createdAt | date:'medium' }}
+        </span>
+
+      </div>
+
+      <h3>{{ alert.disasterEvent.title }}</h3>
+
+      <div class="alert-details">
+
+        <p>
+          <strong>Distance:</strong>
+          {{ alert.distanceKm }} km
+        </p>
+
+        <p *ngIf="alert.disasterEvent.magnitude !== null">
+          <strong>Magnitude:</strong>
+          {{ alert.disasterEvent.magnitude }}
+        </p>
+
+        <p>
+          <strong>Source:</strong>
+          {{ alert.disasterEvent.source }}
+        </p>
+
+        <p>
+          <strong>Event occurred:</strong>
+          {{ alert.disasterEvent.occurredAt | date:'medium' }}
+        </p>
+
+      </div>
+
+      <div class="alert-actions">
+
+        <a
+          *ngIf="alert.disasterEvent.url"
+          [href]="alert.disasterEvent.url"
+          target="_blank"
+          rel="noopener noreferrer">
+          View Disaster Details
+        </a>
+
+        <button
+          *ngIf="!alert.isRead"
+          class="mark-read-button"
+          (click)="markAsRead(alert)">
+          Mark as Read
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
