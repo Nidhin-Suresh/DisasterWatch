@@ -1,4 +1,3 @@
-
 import {
   Component,
   OnInit,
@@ -13,10 +12,7 @@ import {
   DisasterEvent
 } from '../../services/disaster-event';
 
-import {
-  NotificationService
-} from '../../services/notification';
-
+import { NotificationService } from '../../services/notification';
 import { DisasterMap } from '../disaster-map/disaster-map';
 
 @Component({
@@ -37,14 +33,12 @@ export class Dashboard implements OnInit {
   refreshing = signal(false);
   errorMessage = signal('');
 
-  // Filter values
   selectedType = signal('All');
   selectedSource = signal('All');
   searchTerm = signal('');
 
-  // Pagination
   currentPage = signal(1);
-  pageSize = 10;
+  pageSize = 6;
 
   private readonly minimumRefreshDuration = 700;
 
@@ -65,23 +59,12 @@ export class Dashboard implements OnInit {
     this.refreshing.set(isRefresh);
     this.errorMessage.set('');
 
-    console.log('Fetching disaster events...');
-
     this.disasterService.getAllEvents().subscribe({
 
       next: (data) => {
 
-        console.log('API response received:', data.length);
-
-        // Display only canonical events.
-        // Reports linked to another event are excluded.
         const canonicalEvents = data.filter(
           event => event.canonicalEventId === null
-        );
-
-        console.log(
-          'Canonical events displayed:',
-          canonicalEvents.length
         );
 
         this.events.set(canonicalEvents);
@@ -95,7 +78,7 @@ export class Dashboard implements OnInit {
         console.error('Error loading disaster events:', error);
 
         this.errorMessage.set(
-          'Unable to load disaster events.'
+          'Unable to load disaster events. Please check your connection and try again.'
         );
 
         this.finishLoading(isRefresh, requestStartTime);
@@ -120,7 +103,6 @@ export class Dashboard implements OnInit {
     }, remainingTime);
   }
 
-  // Get unique disaster types
   get availableTypes(): string[] {
     return [
       ...new Set(
@@ -131,7 +113,6 @@ export class Dashboard implements OnInit {
     ].sort();
   }
 
-  // Get unique data sources
   get availableSources(): string[] {
     return [
       ...new Set(
@@ -142,7 +123,6 @@ export class Dashboard implements OnInit {
     ].sort();
   }
 
-  // Apply all filters
   get filteredEvents(): DisasterEvent[] {
 
     const search = this.searchTerm().trim().toLowerCase();
@@ -167,7 +147,6 @@ export class Dashboard implements OnInit {
     });
   }
 
-  // Events displayed on the current page
   get paginatedEvents(): DisasterEvent[] {
 
     const startIndex =
@@ -183,7 +162,6 @@ export class Dashboard implements OnInit {
     return Math.ceil(this.filteredEvents.length / this.pageSize);
   }
 
-  // Filter change handlers
   onTypeChange(value: string): void {
     this.selectedType.set(value);
     this.currentPage.set(1);
@@ -218,8 +196,7 @@ export class Dashboard implements OnInit {
   countByType(type: string): number {
 
     return this.events().filter(
-      event =>
-        event.type.toLowerCase() === type.toLowerCase()
+      event => event.type.toLowerCase() === type.toLowerCase()
     ).length;
   }
 }

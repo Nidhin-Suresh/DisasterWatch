@@ -1,3 +1,4 @@
+
 using DisasterWatch.Api.Data;
 using DisasterWatch.Api.Models;
 using DisasterWatch.Api.Services.Interfaces;
@@ -24,6 +25,11 @@ public class SavedLocationService : ISavedLocationService
 
     public async Task<SavedLocation?> GetByIdAsync(int id)
     {
+        if (id <= 0)
+        {
+            return null;
+        }
+
         return await _context.SavedLocations
             .AsNoTracking()
             .FirstOrDefaultAsync(l => l.Id == id);
@@ -31,6 +37,12 @@ public class SavedLocationService : ISavedLocationService
 
     public async Task<SavedLocation> AddAsync(SavedLocation location)
     {
+        ArgumentNullException.ThrowIfNull(location);
+
+        ValidateLocation(location);
+
+        location.Name = location.Name.Trim();
+
         await _context.SavedLocations.AddAsync(location);
         await _context.SaveChangesAsync();
 
@@ -38,14 +50,26 @@ public class SavedLocationService : ISavedLocationService
     }
 
     public async Task<SavedLocation?> UpdateAsync(
-        int id, SavedLocation updatedLocation)
+        int id,
+        SavedLocation updatedLocation)
     {
+        if (id <= 0)
+        {
+            return null;
+        }
+
+        ArgumentNullException.ThrowIfNull(updatedLocation);
+
+        ValidateLocation(updatedLocation);
+
         var location = await _context.SavedLocations.FindAsync(id);
 
         if (location == null)
+        {
             return null;
+        }
 
-        location.Name = updatedLocation.Name;
+        location.Name = updatedLocation.Name.Trim();
         location.Latitude = updatedLocation.Latitude;
         location.Longitude = updatedLocation.Longitude;
         location.AlertRadiusKm = updatedLocation.AlertRadiusKm;
@@ -57,14 +81,39 @@ public class SavedLocationService : ISavedLocationService
 
     public async Task<bool> DeleteAsync(int id)
     {
+        if (id <= 0)
+        {
+            return false;
+        }
+
         var location = await _context.SavedLocations.FindAsync(id);
 
         if (location == null)
+        {
             return false;
+        }
 
         _context.SavedLocations.Remove(location);
+
         await _context.SaveChangesAsync();
 
         return true;
+    }
+
+    private static void ValidateLocation(SavedLocation location)
+    {
+        if (string.IsNullOrWhiteSpace(location.Name) ||
+            !double.IsFinite(location.Latitude) ||
+            location.Latitude < -90 ||
+            location.Latitude > 90 ||
+            !double.IsFinite(location.Longitude) ||
+            location.Longitude < -180 ||
+            location.Longitude > 180 ||
+            !double.IsFinite(location.AlertRadiusKm) ||
+            location.AlertRadiusKm <= 0)
+        {
+            throw new ArgumentException(
+                "Invalid saved location details.");
+        }
     }
 }

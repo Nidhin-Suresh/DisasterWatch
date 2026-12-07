@@ -39,10 +39,19 @@ public class DisasterEventService : IDisasterEventService
     public async Task<DisasterEvent> AddEventAsync(
         DisasterEvent disasterEvent)
     {
+        ArgumentNullException.ThrowIfNull(disasterEvent);
+
+        ValidateEvent(disasterEvent);
+
         var canonicalEvents = await _context.DisasterEvents
             .AsNoTracking()
             .Where(e => e.CanonicalEventId == null)
             .ToListAsync();
+
+        disasterEvent.Source = disasterEvent.Source.Trim();
+        disasterEvent.ExternalId = disasterEvent.ExternalId.Trim();
+        disasterEvent.Type = disasterEvent.Type.Trim();
+        disasterEvent.Title = disasterEvent.Title.Trim();
 
         disasterEvent.CanonicalEventId =
             FindCanonicalEvent(disasterEvent, canonicalEvents)?.Id;
@@ -57,6 +66,15 @@ public class DisasterEventService : IDisasterEventService
         int id,
         DisasterEvent updatedEvent)
     {
+        if (id <= 0)
+        {
+            throw new ArgumentException("Invalid disaster event ID.");
+        }
+
+        ArgumentNullException.ThrowIfNull(updatedEvent);
+
+        ValidateEvent(updatedEvent);
+
         var existingEvent = await _context.DisasterEvents
             .FirstOrDefaultAsync(e => e.Id == id);
 
@@ -65,10 +83,10 @@ public class DisasterEventService : IDisasterEventService
             return null;
         }
 
-        existingEvent.Source = updatedEvent.Source;
-        existingEvent.ExternalId = updatedEvent.ExternalId;
-        existingEvent.Type = updatedEvent.Type;
-        existingEvent.Title = updatedEvent.Title;
+        existingEvent.Source = updatedEvent.Source.Trim();
+        existingEvent.ExternalId = updatedEvent.ExternalId.Trim();
+        existingEvent.Type = updatedEvent.Type.Trim();
+        existingEvent.Title = updatedEvent.Title.Trim();
         existingEvent.Magnitude = updatedEvent.Magnitude;
         existingEvent.Latitude = updatedEvent.Latitude;
         existingEvent.Longitude = updatedEvent.Longitude;
@@ -82,12 +100,59 @@ public class DisasterEventService : IDisasterEventService
 
     public async Task<bool> DeleteEventAsync(int id)
     {
+        if (id <= 0)
+        {
+            return false;
+        }
+
         var existingEvent = await _context.DisasterEvents
             .FirstOrDefaultAsync(e => e.Id == id);
 
         if (existingEvent == null)
         {
             return false;
+        }
+
+        var linkedEvents = await _context.DisasterEvents
+            .Where(e => e.CanonicalEventId == id)
+            .OrderBy(e => e.Id)
+            .ToListAsync();
+
+        if (linkedEvents.Count > 0)
+        {
+            // Promote the oldest linked report to canonical.
+            var promotedEvent = linkedEvents[0];
+
+            promotedEvent.CanonicalEventId = null;
+
+            // Redirect other linked reports to the promoted event.
+            foreach (var linkedEvent in linkedEvents.Skip(1))
+            {
+                linkedEvent.CanonicalEventId = promotedEvent.Id;
+            }
+
+            // Preserve alerts where possible when changing the
+            // canonical event referenced by existing alerts.
+            var existingAlerts = await _context.Alerts
+                .Where(a => a.DisasterEventId == id)
+                .ToListAsync();
+
+            foreach (var alert in existingAlerts)
+            {
+                var duplicateAlertExists = await _context.Alerts
+                    .AnyAsync(a =>
+                        a.SavedLocationId == alert.SavedLocationId &&
+                        a.DisasterEventId == promotedEvent.Id);
+
+                if (duplicateAlertExists)
+                {
+                    _context.Alerts.Remove(alert);
+                }
+                else
+                {
+                    alert.DisasterEventId = promotedEvent.Id;
+                }
+            }
         }
 
         _context.DisasterEvents.Remove(existingEvent);
@@ -100,7 +165,8 @@ public class DisasterEventService : IDisasterEventService
     public async Task<int> ImportEventsAsync(
         List<DisasterEvent> events)
     {
-        // First reconcile records that were imported previously.
+        ArgumentNullException.ThrowIfNull(events);
+
         await ReconcileExistingEventsAsync();
 
         if (events.Count == 0)
@@ -118,7 +184,9 @@ public class DisasterEventService : IDisasterEventService
             .ToListAsync();
 
         var existingKeys = existingRecords
-            .Select(e => (e.Source, e.ExternalId))
+            .Select(e => (
+                e.Source.ToUpperInvariant(),
+                e.ExternalId.ToUpperInvariant()))
             .ToHashSet();
 
         var canonicalEvents = await _context.DisasterEvents
@@ -126,16 +194,28 @@ public class DisasterEventService : IDisasterEventService
             .Where(e => e.CanonicalEventId == null)
             .ToListAsync();
 
-        var newEvents = new List<DisasterEvent>();
+        var newCanonicalEvents = new List<DisasterEvent>();
+
+        var pendingDuplicates =
+            new List<(DisasterEvent Event, DisasterEvent CanonicalEvent)>();
 
         foreach (var incomingEvent in events)
         {
-            var key = (
-                incomingEvent.Source,
-                incomingEvent.ExternalId
-            );
+            if (incomingEvent == null ||
+                !IsValidEvent(incomingEvent))
+            {
+                continue;
+            }
 
-            // Avoid importing the same source record again.
+            incomingEvent.Source = incomingEvent.Source.Trim();
+            incomingEvent.ExternalId = incomingEvent.ExternalId.Trim();
+            incomingEvent.Type = incomingEvent.Type.Trim();
+            incomingEvent.Title = incomingEvent.Title.Trim();
+
+            var key = (
+                incomingEvent.Source.ToUpperInvariant(),
+                incomingEvent.ExternalId.ToUpperInvariant());
+
             if (!existingKeys.Add(key))
             {
                 continue;
@@ -147,37 +227,50 @@ public class DisasterEventService : IDisasterEventService
 
             if (matchingEvent != null)
             {
-                incomingEvent.CanonicalEventId = matchingEvent.Id;
+                pendingDuplicates.Add((incomingEvent, matchingEvent));
             }
             else
             {
-                // Make this event available as a possible canonical
-                // match for another event in the same import batch.
+                newCanonicalEvents.Add(incomingEvent);
                 canonicalEvents.Add(incomingEvent);
             }
-
-            newEvents.Add(incomingEvent);
         }
 
-        if (newEvents.Count == 0)
+        // Save canonical events first so they receive database IDs.
+        if (newCanonicalEvents.Count > 0)
         {
-            return 0;
+            await _context.DisasterEvents.AddRangeAsync(
+                newCanonicalEvents);
+
+            await _context.SaveChangesAsync();
         }
 
-        await _context.DisasterEvents.AddRangeAsync(newEvents);
-        await _context.SaveChangesAsync();
+        // Now link duplicate reports using valid database IDs.
+        var newDuplicateEvents = new List<DisasterEvent>();
 
-        return newEvents.Count;
+        foreach (var pending in pendingDuplicates)
+        {
+            pending.Event.CanonicalEventId = pending.CanonicalEvent.Id;
+            newDuplicateEvents.Add(pending.Event);
+        }
+
+        if (newDuplicateEvents.Count > 0)
+        {
+            await _context.DisasterEvents.AddRangeAsync(
+                newDuplicateEvents);
+
+            await _context.SaveChangesAsync();
+        }
+
+        return newCanonicalEvents.Count + newDuplicateEvents.Count;
     }
 
     private async Task ReconcileExistingEventsAsync()
     {
-        // Load existing records in ID order.
         var existingEvents = await _context.DisasterEvents
             .OrderBy(e => e.Id)
             .ToListAsync();
 
-        // Keep track of records that can act as canonical events.
         var canonicalEvents = existingEvents
             .Where(e => e.CanonicalEventId == null)
             .ToList();
@@ -186,14 +279,11 @@ public class DisasterEventService : IDisasterEventService
 
         foreach (var currentEvent in existingEvents)
         {
-            // Already linked reports do not need reconciliation.
             if (currentEvent.CanonicalEventId != null)
             {
                 continue;
             }
 
-            // Only consider earlier canonical records.
-            // This prevents circular references and duplicate chains.
             var candidates = canonicalEvents
                 .Where(e => e.Id < currentEvent.Id)
                 .ToList();
@@ -220,29 +310,24 @@ public class DisasterEventService : IDisasterEventService
         List<DisasterEvent> canonicalEvents)
     {
         return canonicalEvents
-
-            // Reports must come from different sources.
             .Where(candidate =>
                 !string.Equals(
                     candidate.Source,
                     incomingEvent.Source,
                     StringComparison.OrdinalIgnoreCase))
 
-            // Disaster types must match.
             .Where(candidate =>
                 string.Equals(
                     candidate.Type,
                     incomingEvent.Type,
                     StringComparison.OrdinalIgnoreCase))
 
-            // Occurrence times must be within two hours.
             .Where(candidate =>
                 Math.Abs(
                     (candidate.OccurredAt -
-                     incomingEvent.OccurredAt).TotalHours
-                ) <= DuplicateTimeWindowHours)
+                     incomingEvent.OccurredAt).TotalHours)
+                <= DuplicateTimeWindowHours)
 
-            // Locations must be within 50 kilometres.
             .Select(candidate => new
             {
                 Event = candidate,
@@ -256,11 +341,38 @@ public class DisasterEventService : IDisasterEventService
             .Where(candidate =>
                 candidate.Distance <= DuplicateDistanceKm)
 
-            // Choose the closest matching event.
             .OrderBy(candidate => candidate.Distance)
 
             .Select(candidate => candidate.Event)
 
             .FirstOrDefault();
+    }
+
+    private static void ValidateEvent(DisasterEvent disasterEvent)
+    {
+        if (!IsValidEvent(disasterEvent))
+        {
+            throw new ArgumentException(
+                "Invalid disaster event details.");
+        }
+    }
+
+    private static bool IsValidEvent(DisasterEvent disasterEvent)
+    {
+        return
+            !string.IsNullOrWhiteSpace(disasterEvent.Source) &&
+            !string.IsNullOrWhiteSpace(disasterEvent.ExternalId) &&
+            !string.IsNullOrWhiteSpace(disasterEvent.Type) &&
+            !string.IsNullOrWhiteSpace(disasterEvent.Title) &&
+            double.IsFinite(disasterEvent.Latitude) &&
+            disasterEvent.Latitude >= -90 &&
+            disasterEvent.Latitude <= 90 &&
+            double.IsFinite(disasterEvent.Longitude) &&
+            disasterEvent.Longitude >= -180 &&
+            disasterEvent.Longitude <= 180 &&
+            (!disasterEvent.Magnitude.HasValue ||
+             (double.IsFinite(disasterEvent.Magnitude.Value) &&
+              disasterEvent.Magnitude.Value >= 0)) &&
+            disasterEvent.OccurredAt != default;
     }
 }

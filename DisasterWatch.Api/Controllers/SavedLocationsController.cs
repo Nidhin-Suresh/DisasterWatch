@@ -1,3 +1,4 @@
+
 using DisasterWatch.Api.Models;
 using DisasterWatch.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -26,6 +27,9 @@ public class SavedLocationsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
+        if (id <= 0)
+            return BadRequest("Invalid location ID.");
+
         var location = await _locationService.GetByIdAsync(id);
 
         if (location == null)
@@ -37,10 +41,7 @@ public class SavedLocationsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(SavedLocation location)
     {
-        if (location.Latitude < -90 || location.Latitude > 90 ||
-            location.Longitude < -180 || location.Longitude > 180 ||
-            location.AlertRadiusKm <= 0 ||
-            string.IsNullOrWhiteSpace(location.Name))
+        if (!IsValidLocation(location))
         {
             return BadRequest("Invalid saved location details.");
         }
@@ -55,14 +56,13 @@ public class SavedLocationsController : ControllerBase
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(
-        int id, SavedLocation updatedLocation)
+        int id,
+        SavedLocation updatedLocation)
     {
-        if (updatedLocation.Latitude < -90 ||
-            updatedLocation.Latitude > 90 ||
-            updatedLocation.Longitude < -180 ||
-            updatedLocation.Longitude > 180 ||
-            updatedLocation.AlertRadiusKm <= 0 ||
-            string.IsNullOrWhiteSpace(updatedLocation.Name))
+        if (id <= 0)
+            return BadRequest("Invalid location ID.");
+
+        if (!IsValidLocation(updatedLocation))
         {
             return BadRequest("Invalid saved location details.");
         }
@@ -79,11 +79,31 @@ public class SavedLocationsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
+        if (id <= 0)
+            return BadRequest("Invalid location ID.");
+
         var deleted = await _locationService.DeleteAsync(id);
 
         if (!deleted)
             return NotFound();
 
-        return Ok(new { message = "Location deleted successfully." });
+        return Ok(new
+        {
+            message = "Location deleted successfully."
+        });
+    }
+
+    private static bool IsValidLocation(SavedLocation location)
+    {
+        return location != null &&
+               !string.IsNullOrWhiteSpace(location.Name) &&
+               double.IsFinite(location.Latitude) &&
+               location.Latitude >= -90 &&
+               location.Latitude <= 90 &&
+               double.IsFinite(location.Longitude) &&
+               location.Longitude >= -180 &&
+               location.Longitude <= 180 &&
+               double.IsFinite(location.AlertRadiusKm) &&
+               location.AlertRadiusKm > 0;
     }
 }

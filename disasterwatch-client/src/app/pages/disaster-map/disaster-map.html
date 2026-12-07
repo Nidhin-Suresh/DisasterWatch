@@ -1,11 +1,14 @@
-<div class="map-container">
+
+<div class="map-container" #mapContainer>
 
   <div class="map-header">
     <h2>Global Disaster Map</h2>
     <p>Geographical distribution of reported disaster events</p>
   </div>
 
+  <!-- Map legend -->
   <div class="map-legend">
+
     <span>
       <i class="earthquake"></i>
       Earthquake
@@ -32,12 +35,15 @@
     </span>
 
     <span class="cluster-legend">
-      <i class="cluster-dot">24</i>
+      <i class="cluster-dot"></i>
       Clusters
     </span>
+
   </div>
 
+  <!-- Cluster explanation -->
   <div class="cluster-guide">
+
     <strong>Understanding clusters:</strong>
 
     <span>Small: Under 10 events</span>
@@ -49,8 +55,27 @@
       Cluster size represents the number of grouped events,
       not disaster severity.
     </p>
+
   </div>
 
-  <div id="disaster-map"></div>
+  <!-- Leaflet map -->
+  <div #mapElement id="disaster-map"></div>
+
+  <!-- Fullscreen button -->
+  <div class="map-actions">
+
+    <button
+      class="fullscreen-button"
+      type="button"
+      (click)="toggleFullscreen()"
+      aria-label="Toggle fullscreen"
+      title="Toggle fullscreen">
+
+      <span class="fullscreen-enter">⛶</span>
+      <span class="fullscreen-exit">✕</span>
+
+    </button>
+
+  </div>
 
 </div>

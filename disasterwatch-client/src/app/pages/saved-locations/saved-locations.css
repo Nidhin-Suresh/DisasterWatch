@@ -1,45 +1,134 @@
 
-.saved-locations-container {
-  padding: 24px;
-  max-width: 1200px;
-  margin: 0 auto;
+:host {
+  display: block;
+  min-width: 0;
 }
+
+.saved-locations-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  color: #1e293b;
+  min-width: 0;
+}
+
+/* Page header */
 
 .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 18px;
 }
 
-.page-header h1 {
-  margin: 0 0 8px;
-  color: #1e293b;
+.page-header h2 {
+  margin: 0 0 6px;
+  font-size: 21px;
+  color: #172554;
 }
 
-.page-header p {
+.page-header p,
+.locations-heading p {
   margin: 0;
-  color: #64748b;
+  color: #475569;
+  font-size: 13px;
 }
 
-.location-form-card,
-.location-card {
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 22px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+/* Buttons */
+
+button {
+  border: none;
+  border-radius: 7px;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
 }
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.add-button,
+.save-button {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.add-button:hover:not(:disabled),
+.save-button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.cancel-button {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.cancel-button:hover:not(:disabled) {
+  background: #cbd5e1;
+}
+
+/* Messages */
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.message.success {
+  background: #f0fdf4;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.message.error {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.retry-button {
+  margin-left: auto;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.retry-button:hover:not(:disabled) {
+  background: #fecaca;
+}
+
+/* Add / Edit form - dark panel */
 
 .location-form-card {
-  margin-bottom: 24px;
-  max-width: 650px;
+  max-width: 680px;
+  padding: 24px;
+  background: #26364d;
+  border: 1px solid #34465e;
+  border-radius: 11px;
+  box-shadow: 0 2px 7px rgba(15, 23, 42, 0.08);
 }
 
-.location-form-card h2 {
-  margin-top: 0;
-  color: #1e293b;
+.form-heading {
+  margin-bottom: 22px;
+}
+
+.form-heading h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  color: #ffffff;
+}
+
+.form-heading p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 12px;
 }
 
 .form-group {
@@ -48,27 +137,41 @@
   gap: 7px;
   margin-bottom: 18px;
   flex: 1;
+  min-width: 0;
 }
 
 .form-group label {
+  color: #e2e8f0;
+  font-size: 12px;
   font-weight: 600;
-  color: #334155;
 }
 
 .form-group input {
-  padding: 11px 12px;
+  width: 100%;
+  height: 41px;
+  padding: 0 12px;
+  box-sizing: border-box;
   border: 1px solid #cbd5e1;
   border-radius: 7px;
-  font-size: 14px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 13px;
+  outline: none;
+}
+
+.form-group input::placeholder {
+  color: #64748b;
 }
 
 .form-group input:focus {
-  outline: none;
-  border-color: #2563eb;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
 }
 
 .form-group small {
-  color: #64748b;
+  color: #cbd5e1;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .form-row {
@@ -76,116 +179,232 @@
   gap: 16px;
 }
 
-.form-actions,
-.card-actions {
+.form-actions {
   display: flex;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 8px;
 }
 
-button {
-  border: none;
-  padding: 10px 16px;
-  border-radius: 7px;
-  cursor: pointer;
-  font-weight: 600;
+/* Location list heading */
+
+.locations-heading {
+  padding: 17px 20px;
+  background: #26364d;
+  border: 1px solid #34465e;
+  border-radius: 10px;
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.locations-heading h3 {
+  margin: 0 0 5px;
+  color: #ffffff;
+  font-size: 16px;
 }
 
-.add-button,
-.save-button {
-  background: #2563eb;
-  color: white;
+.locations-heading p {
+  color: #cbd5e1;
 }
 
-.cancel-button {
-  background: #e2e8f0;
-  color: #334155;
-}
+/* Location cards area */
 
 .locations-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px;
+  background: #26364d;
+  border: 1px solid #34465e;
+  border-radius: 11px;
+}
+
+/* Individual location card */
+
+.location-card {
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 2px 7px rgba(15, 23, 42, 0.05);
+  min-width: 0;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.location-card:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.08);
 }
 
 .location-card-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
 }
 
-.location-card h3 {
+.location-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.location-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 37px;
+  height: 37px;
+  min-width: 37px;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 21px;
+}
+
+.location-name h3 {
   margin: 0;
   color: #1e293b;
+  font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
 .radius-badge {
-  background: #dbeafe;
-  color: #1d4ed8;
-  padding: 5px 9px;
+  padding: 6px 9px;
   border-radius: 20px;
-  font-size: 12px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
+/* Location details */
+
 .location-details {
-  margin-top: 18px;
-  color: #475569;
-  font-size: 14px;
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 15px 0;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
 }
 
-.location-details p {
-  margin: 9px 0;
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
 }
 
-.edit-button {
-  background: #e0f2fe;
-  color: #0369a1;
-}
-
-.delete-button {
-  background: #fee2e2;
-  color: #b91c1c;
-}
-
-.message {
-  padding: 12px 16px;
-  border-radius: 7px;
-  margin-bottom: 18px;
-}
-
-.error {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.success {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.loading-message,
-.empty-message {
-  text-align: center;
-  padding: 40px 20px;
+.detail-row span {
   color: #64748b;
 }
 
-.empty-message h3 {
+.detail-row strong {
   color: #334155;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Card actions */
+
+.card-actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.edit-button {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.edit-button:hover:not(:disabled) {
+  background: #dbeafe;
+}
+
+.delete-button {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.delete-button:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+/* Loading and empty states */
+
+.state-message,
+.empty-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 45px 20px;
+  text-align: center;
+  color: #475569;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.state-message p {
+  margin: 12px 0 0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 30px;
+  margin-bottom: 15px;
+}
+
+.empty-message h3 {
+  margin: 0 0 8px;
+  color: #1e293b;
+  font-size: 16px;
+}
+
+.empty-message p {
+  max-width: 380px;
+  margin: 0 0 20px;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Responsive */
+
+@media (max-width: 850px) {
+  .locations-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 600px) {
-  .saved-locations-container {
-    padding: 16px;
-  }
-
   .page-header {
     align-items: flex-start;
     flex-direction: column;
@@ -196,7 +415,25 @@ button:disabled {
     gap: 0;
   }
 
+  .location-form-card {
+    padding: 17px;
+  }
+
   .location-card-header {
+    align-items: flex-start;
     flex-direction: column;
+  }
+
+  .message {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .retry-button {
+    margin-left: 0;
+  }
+
+  .locations-grid {
+    padding: 12px;
   }
 }

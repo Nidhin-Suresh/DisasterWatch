@@ -46,6 +46,8 @@ export class Alerts implements OnInit, OnDestroy {
   loading = signal(false);
   generating = signal(false);
 
+  markingReadIds = signal<number[]>([]);
+
   errorMessage = signal('');
   successMessage = signal('');
 
@@ -83,19 +85,31 @@ export class Alerts implements OnInit, OnDestroy {
   }
 
   loadLocations(): void {
+    this.errorMessage.set('');
+
     this.locationService.getAllLocations().subscribe({
       next: (data) => {
         this.locations.set(data);
 
-        if (data.length > 0) {
-          const firstLocationId = data[0].id;
-          this.selectedLocationId.set(firstLocationId);
-          this.loadAlerts();
-        } else {
+        if (data.length === 0) {
+          this.selectedLocationId.set(null);
           this.alerts.set([]);
           this.totalAlerts.set(0);
           this.unreadAlerts.set(0);
+          return;
         }
+
+        const currentId = this.selectedLocationId();
+
+        const selectedLocationExists = data.some(
+          location => location.id === currentId
+        );
+
+        if (!selectedLocationExists) {
+          this.selectedLocationId.set(data[0].id);
+        }
+
+        this.loadAlerts();
       },
       error: (error) => {
         console.error('Error loading saved locations:', error);
@@ -108,7 +122,12 @@ export class Alerts implements OnInit, OnDestroy {
     const value = (event.target as HTMLSelectElement).value;
     const locationId = Number(value);
 
+    if (!Number.isFinite(locationId) || locationId <= 0) {
+      return;
+    }
+
     this.selectedLocationId.set(locationId);
+    this.successMessage.set('');
     this.loadAlerts();
   }
 
@@ -116,6 +135,9 @@ export class Alerts implements OnInit, OnDestroy {
     const locationId = this.selectedLocationId();
 
     if (locationId === null) {
+      this.alerts.set([]);
+      this.totalAlerts.set(0);
+      this.unreadAlerts.set(0);
       return;
     }
 
@@ -131,7 +153,7 @@ export class Alerts implements OnInit, OnDestroy {
       },
       error: (error) => {
         console.error('Error loading alerts:', error);
-        this.errorMessage.set('Unable to load alerts.');
+        this.errorMessage.set('Unable to load alerts. Please try again.');
         this.loading.set(false);
       }
     });
@@ -158,16 +180,23 @@ export class Alerts implements OnInit, OnDestroy {
       },
       error: (error) => {
         console.error('Error generating alerts:', error);
-        this.errorMessage.set('Unable to generate alerts.');
+        this.errorMessage.set('Unable to generate alerts. Please try again.');
         this.generating.set(false);
       }
     });
   }
 
   markAsRead(alert: DisasterAlert): void {
-    if (alert.isRead) {
+    if (
+      alert.isRead ||
+      this.markingReadIds().includes(alert.id)
+    ) {
       return;
     }
+
+    this.errorMessage.set('');
+
+    this.markingReadIds.update(ids => [...ids, alert.id]);
 
     this.alertService.markAsRead(alert.id).subscribe({
       next: () => {
@@ -180,10 +209,18 @@ export class Alerts implements OnInit, OnDestroy {
         );
 
         this.unreadAlerts.update(count => Math.max(0, count - 1));
+
+        this.markingReadIds.update(ids =>
+          ids.filter(id => id !== alert.id)
+        );
       },
       error: (error) => {
         console.error('Error marking alert as read:', error);
         this.errorMessage.set('Unable to mark alert as read.');
+
+        this.markingReadIds.update(ids =>
+          ids.filter(id => id !== alert.id)
+        );
       }
     });
   }

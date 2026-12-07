@@ -23,6 +23,7 @@ export class SavedLocations implements OnInit {
 
   loading = signal(false);
   saving = signal(false);
+  deletingId = signal<number | null>(null);
   showForm = signal(false);
 
   errorMessage = signal('');
@@ -84,17 +85,20 @@ export class SavedLocations implements OnInit {
 
     if (
       !this.locationForm.name.trim() ||
+      !Number.isFinite(Number(this.locationForm.latitude)) ||
       this.locationForm.latitude < -90 ||
       this.locationForm.latitude > 90 ||
+      !Number.isFinite(Number(this.locationForm.longitude)) ||
       this.locationForm.longitude < -180 ||
       this.locationForm.longitude > 180 ||
+      !Number.isFinite(Number(this.locationForm.alertRadiusKm)) ||
       this.locationForm.alertRadiusKm <= 0
     ) {
       this.errorMessage.set('Please enter valid location details.');
       return;
     }
 
-    if (this.saving()) {
+    if (this.saving() || this.deletingId() !== null) {
       return;
     }
 
@@ -142,7 +146,7 @@ export class SavedLocations implements OnInit {
   }
 
   deleteLocation(id: number): void {
-    if (this.saving()) {
+    if (this.saving() || this.deletingId() !== null) {
       return;
     }
 
@@ -154,14 +158,20 @@ export class SavedLocations implements OnInit {
       return;
     }
 
+    this.errorMessage.set('');
+    this.successMessage.set('');
+    this.deletingId.set(id);
+
     this.locationService.deleteLocation(id).subscribe({
       next: () => {
+        this.deletingId.set(null);
         this.successMessage.set('Location deleted successfully.');
         this.loadLocations();
       },
       error: (error) => {
         console.error('Error deleting location:', error);
         this.errorMessage.set('Unable to delete location.');
+        this.deletingId.set(null);
       }
     });
   }

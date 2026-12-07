@@ -1,3 +1,4 @@
+
 using DisasterWatch.Api.Models;
 using DisasterWatch.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +11,8 @@ public class EventsController : ControllerBase
 {
     private readonly IDisasterEventService _disasterEventService;
 
-    public EventsController(IDisasterEventService disasterEventService)
+    public EventsController(
+        IDisasterEventService disasterEventService)
     {
         _disasterEventService = disasterEventService;
     }
@@ -20,7 +22,6 @@ public class EventsController : ControllerBase
     public async Task<IActionResult> GetAllEvents()
     {
         var events = await _disasterEventService.GetAllEventsAsync();
-
         return Ok(events);
     }
 
@@ -28,11 +29,18 @@ public class EventsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetEventById(int id)
     {
-        var disasterEvent = await _disasterEventService.GetEventByIdAsync(id);
+        if (id <= 0)
+            return BadRequest(new { message = "Invalid event ID." });
+
+        var disasterEvent =
+            await _disasterEventService.GetEventByIdAsync(id);
 
         if (disasterEvent == null)
         {
-            return NotFound(new { message = "Disaster event not found." });
+            return NotFound(new
+            {
+                message = "Disaster event not found."
+            });
         }
 
         return Ok(disasterEvent);
@@ -40,9 +48,19 @@ public class EventsController : ControllerBase
 
     // POST: api/events
     [HttpPost]
-    public async Task<IActionResult> AddEvent(DisasterEvent disasterEvent)
+    public async Task<IActionResult> AddEvent(
+        DisasterEvent disasterEvent)
     {
-        var createdEvent = await _disasterEventService.AddEventAsync(disasterEvent);
+        if (!IsValidEvent(disasterEvent))
+        {
+            return BadRequest(new
+            {
+                message = "Invalid disaster event details."
+            });
+        }
+
+        var createdEvent =
+            await _disasterEventService.AddEventAsync(disasterEvent);
 
         return CreatedAtAction(
             nameof(GetEventById),
@@ -50,13 +68,23 @@ public class EventsController : ControllerBase
             createdEvent);
     }
 
-
     // PUT: api/events/1
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateEvent(
         int id,
         DisasterEvent updatedEvent)
     {
+        if (id <= 0)
+            return BadRequest(new { message = "Invalid event ID." });
+
+        if (!IsValidEvent(updatedEvent))
+        {
+            return BadRequest(new
+            {
+                message = "Invalid disaster event details."
+            });
+        }
+
         var result = await _disasterEventService.UpdateEventAsync(
             id,
             updatedEvent);
@@ -76,7 +104,11 @@ public class EventsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteEvent(int id)
     {
-        var deleted = await _disasterEventService.DeleteEventAsync(id);
+        if (id <= 0)
+            return BadRequest(new { message = "Invalid event ID." });
+
+        var deleted =
+            await _disasterEventService.DeleteEventAsync(id);
 
         if (!deleted)
         {
@@ -92,5 +124,22 @@ public class EventsController : ControllerBase
         });
     }
 
-
+    private static bool IsValidEvent(DisasterEvent disasterEvent)
+    {
+        return disasterEvent != null &&
+               !string.IsNullOrWhiteSpace(disasterEvent.Source) &&
+               !string.IsNullOrWhiteSpace(disasterEvent.ExternalId) &&
+               !string.IsNullOrWhiteSpace(disasterEvent.Type) &&
+               !string.IsNullOrWhiteSpace(disasterEvent.Title) &&
+               double.IsFinite(disasterEvent.Latitude) &&
+               disasterEvent.Latitude >= -90 &&
+               disasterEvent.Latitude <= 90 &&
+               double.IsFinite(disasterEvent.Longitude) &&
+               disasterEvent.Longitude >= -180 &&
+               disasterEvent.Longitude <= 180 &&
+               (!disasterEvent.Magnitude.HasValue ||
+                (double.IsFinite(disasterEvent.Magnitude.Value) &&
+                 disasterEvent.Magnitude.Value >= 0)) &&
+               disasterEvent.OccurredAt != default;
+    }
 }

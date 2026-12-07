@@ -19,7 +19,8 @@ public class AlertsController : ControllerBase
     [HttpPost("generate")]
     public async Task<IActionResult> GenerateAlerts()
     {
-        var totalGenerated = await _alertService.GenerateAlertsAsync();
+        var totalGenerated =
+            await _alertService.GenerateAlertsAsync();
 
         return Ok(new
         {
@@ -34,7 +35,10 @@ public class AlertsController : ControllerBase
     {
         if (locationId <= 0)
         {
-            return BadRequest("Invalid location ID.");
+            return BadRequest(new
+            {
+                message = "Invalid location ID."
+            });
         }
 
         var alerts = await _alertService
@@ -55,14 +59,21 @@ public class AlertsController : ControllerBase
     {
         if (alertId <= 0)
         {
-            return BadRequest("Invalid alert ID.");
+            return BadRequest(new
+            {
+                message = "Invalid alert ID."
+            });
         }
 
-        var success = await _alertService.MarkAsReadAsync(alertId);
+        var success =
+            await _alertService.MarkAsReadAsync(alertId);
 
         if (!success)
         {
-            return NotFound("Alert not found.");
+            return NotFound(new
+            {
+                message = "Alert not found."
+            });
         }
 
         return Ok(new

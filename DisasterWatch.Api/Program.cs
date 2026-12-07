@@ -1,13 +1,15 @@
+
 using DisasterWatch.Api.Services;
 using DisasterWatch.Api.Services.Interfaces;
 using DisasterWatch.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using DisasterWatch.Api.BackgroundServices;
 using DisasterWatch.Api.Hubs;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AngularClient", policy =>
@@ -31,7 +33,7 @@ builder.Services.AddDbContext<DisasterWatchDbContext>(options =>
 builder.Services.AddScoped<
     IDisasterEventService,
     DisasterEventService>();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
 builder.Services.AddOpenApi();
 
 builder.Services.AddHttpClient<
@@ -40,28 +42,73 @@ builder.Services.AddHttpClient<
 
 builder.Services.AddHostedService<UsgsEarthquakeBackgroundService>();
 
-builder.Services.AddHttpClient<IGdacsDisasterService, GdacsDisasterService>();
+builder.Services.AddHttpClient<
+    IGdacsDisasterService,
+    GdacsDisasterService>();
 
 builder.Services.AddHostedService<GdacsBackgroundService>();
 
-builder.Services.AddScoped<ISavedLocationService, SavedLocationService>();
+builder.Services.AddScoped<
+    ISavedLocationService,
+    SavedLocationService>();
 
 builder.Services.AddScoped<
     INearbyDisasterService,
     NearbyDisasterService>();
 
-builder.Services.AddScoped<IAlertService, AlertService>();
+builder.Services.AddScoped<
+    IAlertService,
+    AlertService>();
 
 builder.Services.AddSignalR();
 
-builder.Services.AddHttpClient<INasaEonetService, NasaEonetService>();
+builder.Services.AddHttpClient<
+    INasaEonetService,
+    NasaEonetService>();
 
 builder.Services.AddHostedService<NasaEonetBackgroundService>();
 
-
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Centralized exception handling.
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        var exceptionFeature =
+            context.Features.Get<IExceptionHandlerFeature>();
+
+        var exception = exceptionFeature?.Error;
+
+        var logger = context.RequestServices
+            .GetRequiredService<ILogger<Program>>();
+
+        logger.LogError(
+            exception,
+            "An unexpected error occurred while processing the request.");
+
+        var statusCode = exception is ArgumentException
+            ? StatusCodes.Status400BadRequest
+            : StatusCodes.Status500InternalServerError;
+
+        var problemDetails = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = statusCode == StatusCodes.Status400BadRequest
+                ? "Invalid request"
+                : "An unexpected error occurred",
+            Detail = statusCode == StatusCodes.Status400BadRequest
+                ? exception?.Message
+                : "The server encountered an unexpected error.",
+            Instance = context.Request.Path
+        };
+
+        context.Response.StatusCode = statusCode;
+
+        await context.Response.WriteAsJsonAsync(problemDetails);
+    });
+});
+
 app.UseCors("AngularClient");
 
 if (app.Environment.IsDevelopment())
@@ -69,7 +116,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-//app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 
 app.UseAuthorization();
 

@@ -1,3 +1,4 @@
+
 using DisasterWatch.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,7 +21,10 @@ public class NearbyDisastersController : ControllerBase
     {
         if (locationId <= 0)
         {
-            return BadRequest("Invalid location ID.");
+            return BadRequest(new
+            {
+                message = "Invalid location ID."
+            });
         }
 
         var disasters = await _nearbyDisasterService

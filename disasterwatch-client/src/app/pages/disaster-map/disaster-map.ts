@@ -5,7 +5,9 @@ import {
   OnChanges,
   OnDestroy,
   SimpleChanges,
-  Input
+  Input,
+  ElementRef,
+  ViewChild
 } from '@angular/core';
 
 import * as L from 'leaflet';
@@ -23,7 +25,14 @@ export class DisasterMap implements AfterViewInit, OnChanges, OnDestroy {
 
   @Input() events: DisasterEvent[] = [];
 
+  @ViewChild('mapContainer')
+  mapContainer!: ElementRef<HTMLElement>;
+
+  @ViewChild('mapElement')
+  mapElement!: ElementRef<HTMLDivElement>;
+
   private map!: L.Map;
+  private mapReady = false;
 
   private markersLayer = L.markerClusterGroup({
 
@@ -58,19 +67,12 @@ export class DisasterMap implements AfterViewInit, OnChanges, OnDestroy {
     }
   });
 
-  private mapReady = false;
-
   ngAfterViewInit(): void {
 
-    this.map = L.map('disaster-map', {
+    this.map = L.map(this.mapElement.nativeElement, {
 
-      // Normal mouse-wheel scrolling must not zoom the map.
       scrollWheelZoom: false,
-
-      // Allow pinch-to-zoom on touchscreens.
       touchZoom: true,
-
-      // Keep normal map interactions.
       dragging: true,
       doubleClickZoom: true,
       zoomControl: true
@@ -92,8 +94,39 @@ export class DisasterMap implements AfterViewInit, OnChanges, OnDestroy {
     this.updateMarkers();
 
     setTimeout(() => {
-      this.map.invalidateSize();
-    }, 100);
+      this.map.invalidateSize(true);
+    }, 200);
+  }
+
+  async toggleFullscreen(): Promise<void> {
+
+    const container = this.mapContainer.nativeElement;
+
+    try {
+
+      if (document.fullscreenElement === container) {
+
+        await document.exitFullscreen();
+
+      } else if (!document.fullscreenElement) {
+
+        await container.requestFullscreen();
+
+      }
+
+      setTimeout(() => {
+
+        if (this.map) {
+          this.map.invalidateSize(true);
+        }
+
+      }, 300);
+
+    } catch (error) {
+
+      console.error('Fullscreen error:', error);
+
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -193,7 +226,9 @@ export class DisasterMap implements AfterViewInit, OnChanges, OnDestroy {
 
   private safeEventUrl(url: string | null): string {
 
-    if (!url) return '#';
+    if (!url) {
+      return '#';
+    }
 
     try {
 

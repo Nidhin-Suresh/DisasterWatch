@@ -1,6 +1,7 @@
 
 <div class="alerts-container">
 
+  <!-- Page heading -->
   <div class="page-header">
     <div>
       <h1>Disaster Alerts</h1>
@@ -10,35 +11,58 @@
     <button
       class="refresh-button"
       (click)="loadAlerts()"
-      [disabled]="loading()">
+      [disabled]="loading() || selectedLocationId() === null">
+
+      <span class="button-icon">↻</span>
       {{ loading() ? 'Refreshing...' : 'Refresh Alerts' }}
+
     </button>
   </div>
 
+  <!-- Live connection status -->
   <div class="connection-status">
     <span
       class="status-indicator"
       [class.connected]="connectionStatus() === 'Connected'">
     </span>
-    Live connection: {{ connectionStatus() }}
+
+    <span>Live connection:</span>
+
+    <strong
+      [class.connected-text]="connectionStatus() === 'Connected'">
+      {{ connectionStatus() }}
+    </strong>
   </div>
 
+  <!-- Error message -->
   <div class="message error" *ngIf="errorMessage()">
-    {{ errorMessage() }}
+    <span class="message-icon">!</span>
+    <span>{{ errorMessage() }}</span>
+
+    <button
+      type="button"
+      class="message-retry"
+      *ngIf="!loading()"
+      (click)="loadAlerts()">
+      Retry
+    </button>
   </div>
 
+  <!-- Success message -->
   <div class="message success" *ngIf="successMessage()">
-    {{ successMessage() }}
+    <span class="message-icon">✓</span>
+    <span>{{ successMessage() }}</span>
   </div>
 
-  <div class="alert-controls" *ngIf="locations().length > 0">
+  <!-- Location and alert controls -->
+  <section class="alert-controls" *ngIf="locations().length > 0">
 
     <div class="location-selector">
       <label for="location">Select Saved Location</label>
 
       <select
         id="location"
-        [value]="selectedLocationId()"
+        [value]="selectedLocationId() ?? ''"
         (change)="onLocationChange($event)">
 
         <option
@@ -53,127 +77,200 @@
     <button
       class="generate-button"
       (click)="generateAlerts()"
-      [disabled]="generating()">
+      [disabled]="generating() || loading()">
+
+      <span class="button-icon">⚡</span>
       {{ generating() ? 'Generating...' : 'Generate Alerts' }}
+
     </button>
 
-  </div>
+  </section>
 
-  <div class="summary-grid">
+  <!-- Summary cards -->
+  <section class="summary-grid" *ngIf="locations().length > 0">
 
-    <div class="summary-card">
-      <span>Total Alerts</span>
-      <h2>{{ totalAlerts() }}</h2>
-    </div>
+    <article class="summary-card">
+      <div class="summary-icon total-icon">!</div>
 
-    <div class="summary-card unread-summary">
-      <span>Unread Alerts</span>
-      <h2>{{ unreadAlerts() }}</h2>
-    </div>
+      <div>
+        <span>Total Alerts</span>
+        <h2>{{ totalAlerts() }}</h2>
+      </div>
+    </article>
 
-  </div>
+    <article class="summary-card unread-summary">
+      <div class="summary-icon unread-icon">●</div>
 
+      <div>
+        <span>Unread Alerts</span>
+        <h2>{{ unreadAlerts() }}</h2>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Loading state -->
   <div class="loading-message" *ngIf="loading()">
-    Loading alerts...
+
+    <span class="spinner"></span>
+
+    <div>
+      <h3>Loading alerts</h3>
+      <p>Please wait while we retrieve your disaster alerts.</p>
+    </div>
+
   </div>
 
+  <!-- No saved locations -->
   <div
     class="empty-message"
     *ngIf="!loading() && locations().length === 0">
+
+    <div class="empty-icon">⌖</div>
+
     <h3>No saved locations</h3>
-    <p>Add a saved location before monitoring disaster alerts.</p>
+
+    <p>
+      Add a saved location before monitoring nearby disaster alerts.
+    </p>
+
   </div>
 
+  <!-- No alerts -->
   <div
     class="empty-message"
-    *ngIf="!loading() && locations().length > 0 && alerts().length === 0">
+    *ngIf="
+      !loading() &&
+      locations().length > 0 &&
+      alerts().length === 0
+    ">
+
+    <div class="empty-icon">✓</div>
 
     <h3>No alerts found</h3>
+
     <p>
       There are currently no disaster alerts for this location.
     </p>
+
     <p>
       You can generate alerts to check for nearby disasters.
     </p>
 
   </div>
 
-  <div class="alerts-list" *ngIf="!loading()">
+  <!-- Alerts list -->
+  <section
+    class="alerts-section"
+    *ngIf="!loading() && alerts().length > 0">
 
-    <div
-      class="alert-card"
-      *ngFor="let alert of alerts()"
-      [class.unread]="!alert.isRead">
+    <div class="section-heading">
+      <div>
+        <h2>Recent Alerts</h2>
+        <p>{{ totalAlerts() }} alert(s) for the selected location</p>
+      </div>
+    </div>
 
-      <div class="alert-card-header">
+    <div class="alerts-list">
 
-        <div>
-          <span
-            class="disaster-type"
-            [ngClass]="'type-' + alert.disasterEvent.type.toLowerCase()">
-            {{ alert.disasterEvent.type }}
+      <article
+        class="alert-card"
+        *ngFor="let alert of alerts()"
+        [class.unread]="!alert.isRead">
+
+        <!-- Alert header -->
+        <div class="alert-card-header">
+
+          <div class="alert-labels">
+
+            <span
+              class="disaster-type"
+              [ngClass]="'type-' + alert.disasterEvent.type.toLowerCase()">
+              {{ alert.disasterEvent.type }}
+            </span>
+
+            <span
+              class="read-status"
+              [class.unread-status]="!alert.isRead">
+              {{ alert.isRead ? 'Read' : 'Unread' }}
+            </span>
+
+          </div>
+
+          <span class="alert-date">
+            {{ alert.createdAt | date:'medium' }}
           </span>
 
-          <span
-            class="read-status"
-            [class.unread-status]="!alert.isRead">
-            {{ alert.isRead ? 'Read' : 'Unread' }}
-          </span>
         </div>
 
-        <span class="alert-date">
-          {{ alert.createdAt | date:'medium' }}
-        </span>
+        <!-- Alert title -->
+        <h3>{{ alert.disasterEvent.title }}</h3>
 
-      </div>
+        <!-- Alert details -->
+        <div class="alert-details">
 
-      <h3>{{ alert.disasterEvent.title }}</h3>
+          <div class="detail-item">
+            <span>Distance from location</span>
+            <strong>{{ alert.distanceKm | number:'1.1-2' }} km</strong>
+          </div>
 
-      <div class="alert-details">
+          <div
+            class="detail-item"
+            *ngIf="alert.disasterEvent.magnitude !== null">
 
-        <p>
-          <strong>Distance:</strong>
-          {{ alert.distanceKm }} km
-        </p>
+            <span>Magnitude</span>
+            <strong>{{ alert.disasterEvent.magnitude }}</strong>
+          </div>
 
-        <p *ngIf="alert.disasterEvent.magnitude !== null">
-          <strong>Magnitude:</strong>
-          {{ alert.disasterEvent.magnitude }}
-        </p>
+          <div class="detail-item">
+            <span>Data source</span>
+            <strong>{{ alert.disasterEvent.source }}</strong>
+          </div>
 
-        <p>
-          <strong>Source:</strong>
-          {{ alert.disasterEvent.source }}
-        </p>
+          <div class="detail-item">
+            <span>Event occurred</span>
+            <strong>{{ alert.disasterEvent.occurredAt | date:'medium' }}</strong>
+          </div>
 
-        <p>
-          <strong>Event occurred:</strong>
-          {{ alert.disasterEvent.occurredAt | date:'medium' }}
-        </p>
+        </div>
 
-      </div>
+        <!-- Alert actions -->
+        <div class="alert-actions">
 
-      <div class="alert-actions">
+          <a
+            *ngIf="alert.disasterEvent.url"
+            [href]="alert.disasterEvent.url"
+            target="_blank"
+            rel="noopener noreferrer">
+            View Disaster Details ↗
+          </a>
 
-        <a
-          *ngIf="alert.disasterEvent.url"
-          [href]="alert.disasterEvent.url"
-          target="_blank"
-          rel="noopener noreferrer">
-          View Disaster Details
-        </a>
+          <span
+            class="no-link"
+            *ngIf="!alert.disasterEvent.url">
+            Source details unavailable
+          </span>
 
-        <button
-          *ngIf="!alert.isRead"
-          class="mark-read-button"
-          (click)="markAsRead(alert)">
-          Mark as Read
-        </button>
+          <button
+            *ngIf="!alert.isRead"
+            class="mark-read-button"
+            (click)="markAsRead(alert)"
+            [disabled]="markingReadIds().includes(alert.id)">
 
-      </div>
+            {{
+              markingReadIds().includes(alert.id)
+                ? 'Updating...'
+                : 'Mark as Read'
+            }}
+
+          </button>
+
+        </div>
+
+      </article>
 
     </div>
 
-  </div>
+  </section>
 
 </div>

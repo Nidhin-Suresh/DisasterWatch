@@ -12,13 +12,16 @@ public class AlertService : IAlertService
 {
     private readonly DisasterWatchDbContext _context;
     private readonly IHubContext<NotificationHub> _hubContext;
+    private readonly ILogger<AlertService> _logger;
 
     public AlertService(
         DisasterWatchDbContext context,
-        IHubContext<NotificationHub> hubContext)
+        IHubContext<NotificationHub> hubContext,
+        ILogger<AlertService> logger)
     {
         _context = context;
         _hubContext = hubContext;
+        _logger = logger;
     }
 
     public async Task<int> GenerateAlertsAsync()
@@ -86,21 +89,33 @@ public class AlertService : IAlertService
             return 0;
         }
 
+        // Save alerts first. Database persistence must not depend on SignalR.
         await _context.Alerts.AddRangeAsync(newAlerts);
         await _context.SaveChangesAsync();
 
+        // Send notifications after the database save.
         foreach (var alert in newAlerts)
         {
-            await _hubContext.Clients.All.SendAsync(
-                "ReceiveAlert",
-                new
-                {
-                    alert.Id,
-                    alert.SavedLocationId,
-                    alert.DisasterEventId,
-                    alert.DistanceKm,
-                    alert.CreatedAt
-                });
+            try
+            {
+                await _hubContext.Clients.All.SendAsync(
+                    "ReceiveAlert",
+                    new
+                    {
+                        alert.Id,
+                        alert.SavedLocationId,
+                        alert.DisasterEventId,
+                        alert.DistanceKm,
+                        alert.CreatedAt
+                    });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Alert {AlertId} was saved, but its SignalR notification could not be sent.",
+                    alert.Id);
+            }
         }
 
         return newAlerts.Count;

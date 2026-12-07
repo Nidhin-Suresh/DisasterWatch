@@ -2,7 +2,95 @@
 @import 'leaflet.markercluster/dist/MarkerCluster.css';
 @import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 
+:root {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #17243a;
+  background: #f4f6fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --dw-primary: #3978f6;
+  --dw-primary-dark: #245dc9;
+  --dw-heading: #14223a;
+  --dw-body: #526176;
+  --dw-muted: #8491a5;
+  --dw-border: #e7ebf2;
+  --dw-surface: #ffffff;
+  --dw-background: #f4f6fa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  background: var(--dw-background);
+  color: var(--dw-heading);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(57, 120, 246, 0.25);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: #fff;
+  background: #3978f6;
+}
+
+/* Scrollbars */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd4e1 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #cbd4e1;
+  border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #9caabe;
+}
+
 /* Custom Leaflet cluster styling */
+
 .custom-cluster {
   background: transparent !important;
   border: none !important;
@@ -15,7 +103,7 @@
   border-radius: 50%;
   background: #26364a;
   border: 3px solid white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 3px 12px rgba(15, 35, 65, 0.3);
   display: flex;
   justify-content: center;
   align-items: center;
