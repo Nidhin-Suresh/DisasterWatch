@@ -1,0 +1,272 @@
+<div class="auth-page">
+
+  <div class="auth-card">
+
+    <div class="brand">
+      Disaster<span>Watch</span>
+    </div>
+
+    @if (registered()) {
+
+      <div class="auth-heading">
+
+        <div class="success-icon">
+          &#10003;
+        </div>
+
+        <h1>Check your email</h1>
+
+        <p>
+          A verification email has been sent to
+          <strong>{{ email }}</strong>.
+          Verify your email before signing in.
+        </p>
+
+      </div>
+
+    } @else {
+
+      <div class="auth-heading">
+
+        <h1>Create your account</h1>
+
+        <p>
+          Register to monitor disasters and receive
+          personalized location-based alerts.
+        </p>
+
+      </div>
+
+    }
+
+    @if (errorMessage()) {
+
+      <div
+        class="message error-message"
+        role="alert"
+      >
+        {{ errorMessage() }}
+      </div>
+
+    }
+
+    @if (successMessage()) {
+
+      <div
+        class="message success-message"
+        role="status"
+      >
+        {{ successMessage() }}
+      </div>
+
+    }
+
+    @if (!registered()) {
+
+      <form
+        #registerForm="ngForm"
+        (ngSubmit)="register()"
+      >
+
+        <div class="form-group">
+
+          <label for="fullName">
+            Full name
+          </label>
+
+          <input
+            id="fullName"
+            type="text"
+            name="fullName"
+            [(ngModel)]="fullName"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            maxlength="100"
+            [disabled]="loading() || googleLoading()"
+            required
+          />
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="email">
+            Email address
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="Enter your email address"
+            autocomplete="email"
+            [disabled]="loading() || googleLoading()"
+            required
+            email
+          />
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="password">
+            Password
+          </label>
+
+          <div class="password-wrapper">
+
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="Create a password"
+              autocomplete="new-password"
+              minlength="8"
+              [disabled]="loading() || googleLoading()"
+              required
+            />
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePassword()"
+            >
+              {{ showPassword() ? 'Hide' : 'Show' }}
+            </button>
+
+          </div>
+
+          <p class="password-hint">
+            At least 8 characters, including uppercase,
+            lowercase, a number and a special character.
+          </p>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="confirmPassword">
+            Confirm password
+          </label>
+
+          <input
+            id="confirmPassword"
+            [type]="showPassword() ? 'text' : 'password'"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            placeholder="Confirm your password"
+            autocomplete="new-password"
+            [disabled]="loading() || googleLoading()"
+            required
+          />
+
+        </div>
+
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="
+            loading() ||
+            googleLoading() ||
+            registerForm.invalid
+          "
+        >
+
+          @if (loading()) {
+
+            <span class="spinner"></span>
+
+            Creating account...
+
+          } @else {
+
+            Create account
+
+          }
+
+        </button>
+
+      </form>
+
+    }
+
+    <div class="verification-section">
+
+      <button
+        type="button"
+        class="text-button"
+        (click)="resendVerification()"
+        [disabled]="
+          resending() ||
+          loading() ||
+          googleLoading() ||
+          !email.trim()
+        "
+      >
+        {{ resending() ? 'Sending...' : 'Resend verification email' }}
+      </button>
+
+    </div>
+
+    <!-- GOOGLE REGISTRATION -->
+
+    @if (!registered()) {
+
+      <div class="social-divider">
+
+        <span>or</span>
+
+      </div>
+
+      <div class="social-auth-section">
+
+        <app-google-sign-in
+          mode="signup"
+          [disabled]="
+            loading() ||
+            googleLoading() ||
+            resending()
+          "
+          (credentialReceived)="registerWithGoogle($event)"
+        ></app-google-sign-in>
+
+        @if (googleLoading()) {
+
+          <div
+            class="social-auth-loading"
+            role="status"
+          >
+
+            <span class="social-spinner"></span>
+
+            Connecting with Google...
+
+          </div>
+
+        }
+
+      </div>
+
+    }
+
+    <div class="auth-divider"></div>
+
+    <div class="auth-switch">
+
+      Already have an account?
+
+      <a routerLink="/login">
+        Sign in
+      </a>
+
+    </div>
+
+    <div class="auth-footer">
+      DisasterWatch &middot; Live Disaster Alert System
+    </div>
+
+  </div>
+
+</div>

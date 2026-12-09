@@ -1,14 +1,16 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
 namespace DisasterWatch.Api.Hubs;
 
+[Authorize]
 public class NotificationHub : Hub
 {
     public override async Task OnConnectedAsync()
     {
         Console.WriteLine(
-            $"Client connected: {Context.ConnectionId}");
+            $"Authenticated client connected: {Context.UserIdentifier}");
 
         await base.OnConnectedAsync();
     }

@@ -1,4 +1,3 @@
-
 <div class="dashboard">
 
   <!-- Dashboard toolbar -->
@@ -17,7 +16,7 @@
         <span class="spinner"></span>
         Refreshing...
       } @else {
-        <span class="refresh-icon">↻</span>
+        <span class="refresh-icon">&#8635;</span>
         Refresh Events
       }
 
@@ -28,7 +27,7 @@
   <section class="summary">
 
     <div class="summary-card total-card">
-      <div class="summary-icon">◎</div>
+      <div class="summary-icon">&#9678;</div>
       <div>
         <h3>Total Events</h3>
         <p>{{ events().length }}</p>
@@ -37,7 +36,7 @@
     </div>
 
     <div class="summary-card earthquake-card">
-      <div class="summary-icon">⌁</div>
+      <div class="summary-icon">&#8961;</div>
       <div>
         <h3>Earthquakes</h3>
         <p>{{ countByType('Earthquake') }}</p>
@@ -46,7 +45,7 @@
     </div>
 
     <div class="summary-card flood-card">
-      <div class="summary-icon">≈</div>
+      <div class="summary-icon">&#8776;</div>
       <div>
         <h3>Floods</h3>
         <p>{{ countByType('Flood') }}</p>
@@ -55,7 +54,7 @@
     </div>
 
     <div class="summary-card cyclone-card">
-      <div class="summary-icon">◉</div>
+      <div class="summary-icon">&#9673;</div>
       <div>
         <h3>Cyclones</h3>
         <p>{{ countByType('Cyclone') }}</p>
@@ -76,26 +75,34 @@
   <section class="panel notifications-section">
 
     <div class="section-heading">
+
       <div>
         <h2>Live Notifications</h2>
         <p>Real-time alerts received through SignalR.</p>
       </div>
 
-      <span
-        class="connection-status"
-        [class.connected]="notificationService.connectionStatus() === 'Connected'"
-        [class.disconnected]="notificationService.connectionStatus() !== 'Connected'">
+      <div
+        class="dw-live-indicator"
+        [class.dw-live-connected]="notificationService.connectionStatus() === 'Connected'"
+        [class.dw-live-connecting]="notificationService.connectionStatus() === 'Connecting' || notificationService.connectionStatus() === 'Reconnecting'"
+        role="status"
+        aria-live="polite">
 
-        <span class="status-dot"></span>
-        {{ notificationService.connectionStatus() }}
+        <span class="dw-live-dot" aria-hidden="true"></span>
 
-      </span>
+        <span class="dw-live-label">
+          {{ notificationService.connectionStatus() }}
+        </span>
+
+      </div>
+
     </div>
 
     @if (notificationService.alerts().length === 0) {
 
       <div class="notification-empty">
-        <span class="empty-icon">⌁</span>
+        <span class="empty-icon">&#8961;</span>
+
         <div>
           <strong>No new notifications</strong>
           <p>Waiting for incoming disaster alerts...</p>
@@ -111,18 +118,29 @@
           <div class="notification-card">
 
             <div class="notification-title">
+
               <span class="notification-indicator"></span>
+
               <strong>New Disaster Alert</strong>
+
               <span class="notification-time">
                 {{ alert.createdAt | date:'short' }}
               </span>
+
             </div>
 
             <div class="notification-details">
+
               <span>Alert #{{ alert.id }}</span>
+
               <span>Location #{{ alert.savedLocationId }}</span>
+
               <span>Event #{{ alert.disasterEventId }}</span>
-              <span>{{ alert.distanceKm | number:'1.1-2' }} km away</span>
+
+              <span>
+                {{ alert.distanceKm | number:'1.1-2' }} km away
+              </span>
+
             </div>
 
           </div>
@@ -139,16 +157,19 @@
   <section class="panel events-section">
 
     <div class="section-heading">
+
       <div>
         <h2>Disaster Events</h2>
         <p>Search and explore reported disaster events.</p>
       </div>
+
     </div>
 
     <!-- Filters -->
     <div class="filter-section">
 
       <div class="filter-control">
+
         <label for="typeFilter">Disaster Type</label>
 
         <select
@@ -163,9 +184,11 @@
           }
 
         </select>
+
       </div>
 
       <div class="filter-control">
+
         <label for="sourceFilter">Data Source</label>
 
         <select
@@ -180,9 +203,11 @@
           }
 
         </select>
+
       </div>
 
       <div class="filter-control search-control">
+
         <label for="searchFilter">Search Events</label>
 
         <input
@@ -207,42 +232,74 @@
     @if (loading() && !refreshing()) {
 
       <div class="state-message">
+
         <span class="spinner dark-spinner"></span>
+
         <p>Loading disaster events...</p>
+
       </div>
 
     } @else if (errorMessage()) {
 
       <div class="state-message error-state">
+
         <strong>Unable to load events</strong>
+
         <p>{{ errorMessage() }}</p>
-        <button class="retry-button" (click)="loadEvents()">Try Again</button>
+
+        <button
+          class="retry-button"
+          (click)="loadEvents()">
+
+          Try Again
+
+        </button>
+
       </div>
 
     } @else if (filteredEvents.length === 0) {
 
       <div class="state-message">
-        <span class="empty-icon">⌕</span>
+
+        <span class="empty-icon">&#8981;</span>
 
         @if (events().length === 0) {
+
           <strong>No disaster events available</strong>
-          <p>No events have been imported from the connected sources yet.</p>
+
+          <p>
+            No events have been imported from the connected sources yet.
+          </p>
+
         } @else {
+
           <strong>No matching events found</strong>
+
           <p>Try changing your search or filter criteria.</p>
-          <button class="retry-button" (click)="clearFilters()">Clear Filters</button>
+
+          <button
+            class="retry-button"
+            (click)="clearFilters()">
+
+            Clear Filters
+
+          </button>
+
         }
+
       </div>
 
     } @else {
 
       <div class="event-list-header">
+
         <p>
           Showing <strong>{{ paginatedEvents.length }}</strong> of
           <strong>{{ filteredEvents.length }}</strong> matching events
         </p>
 
         <span>{{ events().length }} total unique events</span>
+
       </div>
 
       <div class="event-list">
@@ -252,6 +309,7 @@
           <article class="event-card">
 
             <div class="event-card-header">
+
               <span
                 class="event-type"
                 [class.earthquake]="event.type === 'Earthquake'"
@@ -262,7 +320,10 @@
 
               </span>
 
-              <span class="event-source">{{ event.source }}</span>
+              <span class="event-source">
+                {{ event.source }}
+              </span>
+
             </div>
 
             <h3>{{ event.title }}</h3>
@@ -270,31 +331,47 @@
             <div class="event-details">
 
               <div>
+
                 <span class="detail-label">Magnitude</span>
+
                 <strong>{{ event.magnitude ?? 'N/A' }}</strong>
+
               </div>
 
               <div>
+
                 <span class="detail-label">Coordinates</span>
-                <strong>{{ event.latitude }}, {{ event.longitude }}</strong>
+
+                <strong>
+                  {{ event.latitude }}, {{ event.longitude }}
+                </strong>
+
               </div>
 
               <div>
+
                 <span class="detail-label">Occurred</span>
-                <strong>{{ event.occurredAt | date:'medium' }}</strong>
+
+                <strong>
+                  {{ event.occurredAt | date:'medium' }}
+                </strong>
+
               </div>
 
             </div>
 
             @if (event.url) {
+
               <a
                 class="event-link"
                 [href]="event.url"
                 target="_blank"
                 rel="noopener noreferrer">
 
-                View Event Details →
+                View Event Details &#8594;
+
               </a>
+
             }
 
           </article>
@@ -313,15 +390,19 @@
             [disabled]="currentPage() === 1">
 
             Previous
+
           </button>
 
-          <span>Page {{ currentPage() }} of {{ totalPages }}</span>
+          <span>
+            Page {{ currentPage() }} of {{ totalPages }}
+          </span>
 
           <button
             (click)="changePage(currentPage() + 1)"
             [disabled]="currentPage() === totalPages">
 
             Next
+
           </button>
 
         </div>

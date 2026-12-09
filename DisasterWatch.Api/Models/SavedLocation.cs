@@ -14,4 +14,7 @@ public class SavedLocation
     public double AlertRadiusKm { get; set; } = 50;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    // Nullable temporarily to preserve existing saved locations.
+    public string? UserId { get; set; }
 }

@@ -1,0 +1,33 @@
+<div class="google-sign-in">
+
+  @if (!ready() && !errorMessage()) {
+
+    <div
+      class="google-loading"
+      role="status"
+    >
+      Loading Google Sign-In...
+    </div>
+
+  }
+
+  <div
+    class="google-button-container"
+    [class.google-disabled]="disabled"
+    [attr.inert]="disabled ? '' : null"
+    [attr.aria-disabled]="disabled"
+    #googleButton
+  ></div>
+
+  @if (errorMessage()) {
+
+    <div
+      class="google-error"
+      role="alert"
+    >
+      {{ errorMessage() }}
+    </div>
+
+  }
+
+</div>

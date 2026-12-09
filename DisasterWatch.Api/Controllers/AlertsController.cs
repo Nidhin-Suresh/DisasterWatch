@@ -1,9 +1,11 @@
-
 using DisasterWatch.Api.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace DisasterWatch.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class AlertsController : ControllerBase
@@ -15,12 +17,19 @@ public class AlertsController : ControllerBase
         _alertService = alertService;
     }
 
-    // Generate alerts for all saved locations.
+    // Generate alerts only for the authenticated user's locations.
     [HttpPost("generate")]
     public async Task<IActionResult> GenerateAlerts()
     {
+        var userId = GetUserId();
+
+        if (userId == null)
+        {
+            return Unauthorized();
+        }
+
         var totalGenerated =
-            await _alertService.GenerateAlertsAsync();
+            await _alertService.GenerateAlertsForUserAsync(userId);
 
         return Ok(new
         {
@@ -29,7 +38,28 @@ public class AlertsController : ControllerBase
         });
     }
 
-    // Get alerts for a specific saved location.
+    // Get the total unread alert count across all saved locations
+    // belonging to the authenticated user.
+    [HttpGet("unread-count")]
+    public async Task<IActionResult> GetUnreadCount()
+    {
+        var userId = GetUserId();
+
+        if (userId == null)
+        {
+            return Unauthorized();
+        }
+
+        var unreadCount =
+            await _alertService.GetUnreadCountAsync(userId);
+
+        return Ok(new
+        {
+            unreadCount
+        });
+    }
+
+    // Get alerts belonging to one of the user's saved locations.
     [HttpGet("location/{locationId}")]
     public async Task<IActionResult> GetAlerts(int locationId)
     {
@@ -41,8 +71,15 @@ public class AlertsController : ControllerBase
             });
         }
 
+        var userId = GetUserId();
+
+        if (userId == null)
+        {
+            return Unauthorized();
+        }
+
         var alerts = await _alertService
-            .GetAlertsByLocationAsync(locationId);
+            .GetAlertsByLocationAsync(locationId, userId);
 
         return Ok(new
         {
@@ -53,7 +90,7 @@ public class AlertsController : ControllerBase
         });
     }
 
-    // Mark an alert as read.
+    // Mark only the authenticated user's alert as read.
     [HttpPut("{alertId}/read")]
     public async Task<IActionResult> MarkAsRead(int alertId)
     {
@@ -65,10 +102,17 @@ public class AlertsController : ControllerBase
             });
         }
 
-        var success =
-            await _alertService.MarkAsReadAsync(alertId);
+        var userId = GetUserId();
 
-        if (!success)
+        if (userId == null)
+        {
+            return Unauthorized();
+        }
+
+        var result = await _alertService
+            .MarkAsReadAsync(alertId, userId);
+
+        if (!result)
         {
             return NotFound(new
             {
@@ -80,5 +124,11 @@ public class AlertsController : ControllerBase
         {
             message = "Alert marked as read."
         });
+    }
+
+    private string? GetUserId()
+    {
+        return User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
     }
 }

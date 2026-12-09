@@ -13,25 +13,10 @@
       (click)="loadAlerts()"
       [disabled]="loading() || selectedLocationId() === null">
 
-      <span class="button-icon">↻</span>
+      <span class="button-icon">&#8635;</span>
       {{ loading() ? 'Refreshing...' : 'Refresh Alerts' }}
 
     </button>
-  </div>
-
-  <!-- Live connection status -->
-  <div class="connection-status">
-    <span
-      class="status-indicator"
-      [class.connected]="connectionStatus() === 'Connected'">
-    </span>
-
-    <span>Live connection:</span>
-
-    <strong
-      [class.connected-text]="connectionStatus() === 'Connected'">
-      {{ connectionStatus() }}
-    </strong>
   </div>
 
   <!-- Error message -->
@@ -46,12 +31,6 @@
       (click)="loadAlerts()">
       Retry
     </button>
-  </div>
-
-  <!-- Success message -->
-  <div class="message success" *ngIf="successMessage()">
-    <span class="message-icon">✓</span>
-    <span>{{ successMessage() }}</span>
   </div>
 
   <!-- Location and alert controls -->
@@ -74,15 +53,7 @@
       </select>
     </div>
 
-    <button
-      class="generate-button"
-      (click)="generateAlerts()"
-      [disabled]="generating() || loading()">
-
-      <span class="button-icon">⚡</span>
-      {{ generating() ? 'Generating...' : 'Generate Alerts' }}
-
-    </button>
+    
 
   </section>
 
@@ -99,7 +70,7 @@
     </article>
 
     <article class="summary-card unread-summary">
-      <div class="summary-icon unread-icon">●</div>
+      <div class="summary-icon unread-icon">&#9679;</div>
 
       <div>
         <span>Unread Alerts</span>
@@ -126,7 +97,7 @@
     class="empty-message"
     *ngIf="!loading() && locations().length === 0">
 
-    <div class="empty-icon">⌖</div>
+    <div class="empty-icon">&#8982;</div>
 
     <h3>No saved locations</h3>
 
@@ -145,7 +116,7 @@
       alerts().length === 0
     ">
 
-    <div class="empty-icon">✓</div>
+    <div class="empty-icon">&#10003;</div>
 
     <h3>No alerts found</h3>
 
@@ -154,7 +125,7 @@
     </p>
 
     <p>
-      You can generate alerts to check for nearby disasters.
+      Alerts are generated automatically when matching disaster events are detected.
     </p>
 
   </div>
@@ -242,7 +213,7 @@
             [href]="alert.disasterEvent.url"
             target="_blank"
             rel="noopener noreferrer">
-            View Disaster Details ↗
+            View Disaster Details &#8599;
           </a>
 
           <span

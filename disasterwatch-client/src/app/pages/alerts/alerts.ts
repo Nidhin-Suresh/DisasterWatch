@@ -44,14 +44,11 @@ export class Alerts implements OnInit, OnDestroy {
   unreadAlerts = signal(0);
 
   loading = signal(false);
-  generating = signal(false);
 
   markingReadIds = signal<number[]>([]);
 
   errorMessage = signal('');
-  successMessage = signal('');
 
-  connectionStatus = this.notificationService.connectionStatus;
 
   private lastProcessedLiveAlertId: number | null = null;
 
@@ -127,7 +124,6 @@ export class Alerts implements OnInit, OnDestroy {
     }
 
     this.selectedLocationId.set(locationId);
-    this.successMessage.set('');
     this.loadAlerts();
   }
 
@@ -155,33 +151,6 @@ export class Alerts implements OnInit, OnDestroy {
         console.error('Error loading alerts:', error);
         this.errorMessage.set('Unable to load alerts. Please try again.');
         this.loading.set(false);
-      }
-    });
-  }
-
-  generateAlerts(): void {
-    if (this.generating()) {
-      return;
-    }
-
-    this.generating.set(true);
-    this.errorMessage.set('');
-    this.successMessage.set('');
-
-    this.alertService.generateAlerts().subscribe({
-      next: (response) => {
-        this.generating.set(false);
-
-        this.successMessage.set(
-          `Alert generation completed. ${response.totalGenerated} new alert(s) generated.`
-        );
-
-        this.loadAlerts();
-      },
-      error: (error) => {
-        console.error('Error generating alerts:', error);
-        this.errorMessage.set('Unable to generate alerts. Please try again.');
-        this.generating.set(false);
       }
     });
   }

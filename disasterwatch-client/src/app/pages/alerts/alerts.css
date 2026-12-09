@@ -40,8 +40,7 @@ select {
   font: inherit;
 }
 
-.refresh-button,
-.generate-button {
+.refresh-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -57,8 +56,7 @@ select {
   transition: background 0.2s, opacity 0.2s;
 }
 
-.refresh-button:hover:not(:disabled),
-.generate-button:hover:not(:disabled) {
+.refresh-button:hover:not(:disabled) {
   background: #1d4ed8;
 }
 
@@ -69,43 +67,6 @@ button:disabled {
 
 .button-icon {
   font-size: 16px;
-}
-
-/* Connection status */
-
-.connection-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  width: fit-content;
-  padding: 8px 12px;
-  border-radius: 20px;
-  background: #f1f5f9;
-  color: #475569;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.connection-status strong {
-  color: #b91c1c;
-  font-weight: 700;
-}
-
-.connection-status strong.connected-text {
-  color: #15803d;
-}
-
-.status-indicator {
-  width: 7px;
-  height: 7px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: #dc2626;
-}
-
-.status-indicator.connected {
-  background: #16a34a;
-  box-shadow: 0 0 0 3px #dcfce7;
 }
 
 /* Messages */
@@ -119,11 +80,7 @@ button:disabled {
   font-size: 13px;
 }
 
-.message.success {
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #bbf7d0;
-}
+
 
 .message.error {
   background: #fef2f2;
@@ -592,9 +549,7 @@ button:disabled {
     width: 100%;
   }
 
-  .generate-button {
-    width: 100%;
-  }
+  
 
   .summary-card {
     padding: 15px;

@@ -1,0 +1,80 @@
+<div class="verification-page">
+
+  <div class="verification-card">
+
+    <div
+      class="verification-icon"
+      [class.success]="status() === 'success'"
+      [class.error]="status() === 'error'"
+    >
+
+      @if (status() === 'loading') {
+        <span class="spinner"></span>
+      }
+
+      @if (status() === 'success') {
+        <span>✓</span>
+      }
+
+      @if (status() === 'error') {
+        <span>!</span>
+      }
+
+    </div>
+
+    <h1>
+
+      @if (status() === 'loading') {
+        Verifying Email
+      }
+
+      @if (status() === 'success') {
+        Email Verified!
+      }
+
+      @if (status() === 'error') {
+        Verification Failed
+      }
+
+    </h1>
+
+    <p class="description">
+      {{ message() }}
+    </p>
+
+    @if (status() === 'success') {
+
+      <div class="success-note">
+
+        Your DisasterWatch account is now email verified.
+        You can proceed to login.
+
+      </div>
+
+    }
+
+    @if (status() === 'error') {
+
+      <div class="error-note">
+
+        If your link has expired, you can request another
+        verification email.
+
+      </div>
+
+      <button
+        class="retry-button"
+        (click)="verifyEmail()"
+      >
+        Try Again
+      </button>
+
+    }
+
+    <div class="footer">
+      DisasterWatch · Live Disaster Alert System
+    </div>
+
+  </div>
+
+</div>

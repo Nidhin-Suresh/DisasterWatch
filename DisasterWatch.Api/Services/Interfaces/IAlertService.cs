@@ -4,7 +4,15 @@ public interface IAlertService
 {
     Task<int> GenerateAlertsAsync();
 
-    Task<List<Models.Alert>> GetAlertsByLocationAsync(int locationId);
+    Task<int> GenerateAlertsForUserAsync(string userId);
 
-    Task<bool> MarkAsReadAsync(int alertId);
+    Task<List<Models.Alert>> GetAlertsByLocationAsync(
+        int locationId,
+        string userId);
+
+    Task<int> GetUnreadCountAsync(string userId);
+
+    Task<bool> MarkAsReadAsync(
+        int alertId,
+        string userId);
 }

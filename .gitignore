@@ -20,3 +20,6 @@
 
 # IDE files
 .vscode/
+
+# Temporary development backups
+/disasterwatch-client/backups/

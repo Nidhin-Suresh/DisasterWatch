@@ -1,10 +1,13 @@
 
 using DisasterWatch.Api.Models;
 using DisasterWatch.Api.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace DisasterWatch.Api.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class SavedLocationsController : ControllerBase
@@ -20,7 +23,13 @@ public class SavedLocationsController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var locations = await _locationService.GetAllAsync();
+        var userId = GetUserId();
+
+        if (userId == null)
+            return Unauthorized();
+
+        var locations = await _locationService.GetAllAsync(userId);
+
         return Ok(locations);
     }
 
@@ -30,7 +39,13 @@ public class SavedLocationsController : ControllerBase
         if (id <= 0)
             return BadRequest("Invalid location ID.");
 
-        var location = await _locationService.GetByIdAsync(id);
+        var userId = GetUserId();
+
+        if (userId == null)
+            return Unauthorized();
+
+        var location = await _locationService.GetByIdAsync(
+            id, userId);
 
         if (location == null)
             return NotFound();
@@ -46,7 +61,13 @@ public class SavedLocationsController : ControllerBase
             return BadRequest("Invalid saved location details.");
         }
 
-        var created = await _locationService.AddAsync(location);
+        var userId = GetUserId();
+
+        if (userId == null)
+            return Unauthorized();
+
+        var created = await _locationService.AddAsync(
+            location, userId);
 
         return CreatedAtAction(
             nameof(GetById),
@@ -67,8 +88,13 @@ public class SavedLocationsController : ControllerBase
             return BadRequest("Invalid saved location details.");
         }
 
+        var userId = GetUserId();
+
+        if (userId == null)
+            return Unauthorized();
+
         var location = await _locationService.UpdateAsync(
-            id, updatedLocation);
+            id, updatedLocation, userId);
 
         if (location == null)
             return NotFound();
@@ -82,7 +108,13 @@ public class SavedLocationsController : ControllerBase
         if (id <= 0)
             return BadRequest("Invalid location ID.");
 
-        var deleted = await _locationService.DeleteAsync(id);
+        var userId = GetUserId();
+
+        if (userId == null)
+            return Unauthorized();
+
+        var deleted = await _locationService.DeleteAsync(
+            id, userId);
 
         if (!deleted)
             return NotFound();
@@ -91,6 +123,12 @@ public class SavedLocationsController : ControllerBase
         {
             message = "Location deleted successfully."
         });
+    }
+
+    private string? GetUserId()
+    {
+        return User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
     }
 
     private static bool IsValidLocation(SavedLocation location)

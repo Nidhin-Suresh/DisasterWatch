@@ -1,0 +1,203 @@
+<div class="auth-page">
+
+  <div class="auth-card">
+
+    <div class="brand">
+      Disaster<span>Watch</span>
+    </div>
+
+    <div class="auth-heading">
+
+      <h1>Welcome back</h1>
+
+      <p>Sign in to your DisasterWatch account.</p>
+
+    </div>
+
+    @if (errorMessage()) {
+
+      <div
+        class="message error-message"
+        role="alert"
+      >
+        {{ errorMessage() }}
+      </div>
+
+    }
+
+    @if (successMessage()) {
+
+      <div
+        class="message success-message"
+        role="status"
+      >
+        {{ successMessage() }}
+      </div>
+
+    }
+
+    <form
+      #loginForm="ngForm"
+      (ngSubmit)="login()"
+    >
+
+      <div class="form-group">
+
+        <label for="email">
+          Email address
+        </label>
+
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="Enter your email address"
+          autocomplete="email"
+          [disabled]="loading() || googleLoading()"
+          required
+          email
+        />
+
+      </div>
+
+      <div class="form-group">
+
+        <label for="password">
+          Password
+        </label>
+
+        <div class="password-wrapper">
+
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            [disabled]="loading() || googleLoading()"
+            required
+          />
+
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePassword()"
+          >
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+
+        </div>
+
+        <div class="forgot-password-link">
+
+          <a routerLink="/forgot-password">
+            Forgot password?
+          </a>
+
+        </div>
+
+      </div>
+
+      <button
+        class="primary-button"
+        type="submit"
+        [disabled]="
+          loading() ||
+          googleLoading() ||
+          loginForm.invalid
+        "
+      >
+
+        @if (loading()) {
+
+          <span class="spinner"></span>
+
+          Signing in...
+
+        } @else {
+
+          Sign in
+
+        }
+
+      </button>
+
+    </form>
+
+    <div class="verification-section">
+
+      <span>Haven't verified your email?</span>
+
+      <button
+        type="button"
+        class="text-button"
+        (click)="resendVerification()"
+        [disabled]="
+          resending() ||
+          loading() ||
+          googleLoading()
+        "
+      >
+        {{ resending() ? 'Sending...' : 'Resend verification' }}
+      </button>
+
+    </div>
+
+    <!-- GOOGLE SIGN-IN -->
+
+    <div class="social-divider">
+
+      <span>or</span>
+
+    </div>
+
+    <div class="social-auth-section">
+
+      <app-google-sign-in
+        mode="signin"
+        [disabled]="
+          loading() ||
+          googleLoading() ||
+          resending()
+        "
+        (credentialReceived)="loginWithGoogle($event)"
+      ></app-google-sign-in>
+
+      @if (googleLoading()) {
+
+        <div
+          class="social-auth-loading"
+          role="status"
+        >
+
+          <span class="social-spinner"></span>
+
+          Signing in with Google...
+
+        </div>
+
+      }
+
+    </div>
+
+    <div class="auth-divider"></div>
+
+    <div class="auth-switch">
+
+      Don't have an account?
+
+      <a routerLink="/register">
+        Create account
+      </a>
+
+    </div>
+
+    <div class="auth-footer">
+      DisasterWatch &middot; Live Disaster Alert System
+    </div>
+
+  </div>
+
+</div>
