@@ -291,6 +291,12 @@ builder.Services.AddHttpClient<
     IEmailService,
     BrevoEmailService>();
 
+// Disaster alert email notifications.
+
+builder.Services.AddScoped<
+    IDisasterAlertEmailService,
+    DisasterAlertEmailService>();
+
 var app = builder.Build();
 
 // Centralized exception handling.
